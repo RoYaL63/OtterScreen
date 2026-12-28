@@ -11,7 +11,7 @@ backup="build/previous/$(date +%Y%m%d-%H%M%S).app"
 codesign --verify --strict "$new"
 "$new/Contents/MacOS/OtterwiseLive" --self-test
 
-running() { ps -Ao pid=,args= | awk -v b="$binary" '{ pid=$1; sub(/^ *[0-9]+ /, ""); if ($0 == b) print pid }'; }
+running() { ps -Ao pid=,comm= | awk -v b="$binary" '{ pid = $1; sub(/^ *[0-9]+ +/, ""); if ($0 == b) print pid }'; }
 for pid in $(running); do kill -TERM "$pid"; done
 for _ in 1 2 3 4 5 6 7 8 9 10; do [ -z "$(running)" ] && break; sleep 0.5; done
 [ -z "$(running)" ] || { echo "L'app ne s'est pas fermée, rien n'a été remplacé." >&2; exit 1; }
