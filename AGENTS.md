@@ -36,6 +36,8 @@ Aucun code Swift n'est à écrire. L'ordre du menu est celui de `scenes.json`. L
 
 `sh scripts/install.sh` ferme et remplace l'app de l'utilisateur : seulement s'il le demande.
 
+`python3 scripts/publish.py --upload` envoie les décors aux apps qui les téléchargent (OtterIsland) : seulement s'il le demande aussi. Sans `--upload`, la commande ne publie rien et sert à vérifier.
+
 ## Contraintes des vidéos
 
 Le script refuse une vidéo qui ne les respecte pas. Ne pas modifier les seuils pour faire passer un rendu.

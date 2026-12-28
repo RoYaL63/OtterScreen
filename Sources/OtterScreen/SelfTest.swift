@@ -1,6 +1,7 @@
 import AVFoundation
 import Cocoa
 import OtterScreenCore
+import OtterScreenKit
 
 /// Vérifie le vrai bundle (médias, lecture, pause) sans rien afficher ni toucher aux préférences.
 /// Lancement : OtterScreen --self-test [identifiants de décors]
@@ -63,7 +64,7 @@ enum SelfTest {
 
     private static func check(_ scene: SceneInfo) throws {
         let name = scene.title
-        let wallpaper = Wallpaper(scene)
+        let wallpaper = Wallpaper(scene, store: SceneFiles.store)
         // Deux fenêtres, même avec un seul écran, pour tester le lecteur partagé.
         wallpaper.rebuildWindows(for: [NSScreen.screens[0], NSScreen.screens[0]], onScreen: false)
         let day = wallpaper.day, night = wallpaper.night

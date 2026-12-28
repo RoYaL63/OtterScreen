@@ -1,9 +1,9 @@
 import Cocoa
 import OtterScreenCore
 
-final class WallpaperWindow: NSWindow {
-    private(set) var day: ClipLayer!
-    private(set) var night: ClipLayer!
+public final class WallpaperWindow: NSWindow {
+    public private(set) var day: ClipLayer!
+    public private(set) var night: ClipLayer!
 
     init(screen: NSScreen) {
         super.init(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
@@ -19,7 +19,7 @@ final class WallpaperWindow: NSWindow {
     }
 
     /// Le bureau est-il visible sur cet écran, compte tenu des fenêtres ouvertes ?
-    func isDesktopVisible(windows: [CGRect]) -> Bool {
+    public func isDesktopVisible(windows: [CGRect]) -> Bool {
         guard occlusionState.contains(.visible) else { return false }
         guard let screen else { return true }
         // CGWindowList compte depuis le haut de l'écran principal, AppKit depuis le bas.
@@ -30,28 +30,37 @@ final class WallpaperWindow: NSWindow {
 }
 
 /// Le décor courant et ses fenêtres, une par écran. Chaque vidéo n'est décodée qu'une fois.
-final class Wallpaper {
-    private(set) var windows: [WallpaperWindow] = []
-    private(set) var day: Clip
-    private(set) var night: Clip
+public final class Wallpaper {
+    public private(set) var windows: [WallpaperWindow] = []
+    public private(set) var day: Clip
+    public private(set) var night: Clip
+    private let store: SceneStore
 
-    init(_ scene: SceneInfo) {
-        (day, night) = Self.clips(scene)
+    public init(_ scene: SceneInfo, store: SceneStore) {
+        self.store = store
+        (day, night) = Self.clips(scene, store)
     }
 
-    func select(_ scene: SceneInfo) {
+    /// À rappeler avec le même décor quand ses fichiers ont été remplacés sur le disque.
+    public func select(_ scene: SceneInfo) {
         for clip in [day, night] { clip.update(.released, needed: false) }
-        (day, night) = Self.clips(scene)
+        (day, night) = Self.clips(scene, store)
     }
 
-    func rebuildWindows(for screens: [NSScreen], onScreen: Bool = true) {
+    /// Referme tout : plus aucune fenêtre ni lecteur.
+    public func close() {
+        for clip in [day, night] { clip.update(.released, needed: false) }
+        rebuildWindows(for: [])
+    }
+
+    public func rebuildWindows(for screens: [NSScreen], onScreen: Bool = true) {
         let old = windows
         windows = screens.map(WallpaperWindow.init(screen:))
         if onScreen { windows.forEach { $0.orderFrontRegardless() } }
         old.forEach { $0.close() }
     }
 
-    func update(_ state: ClipState, mix: Float) {
+    public func update(_ state: ClipState, mix: Float) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         day.update(state, needed: mix < 1)
@@ -63,9 +72,9 @@ final class Wallpaper {
         CATransaction.commit()
     }
 
-    var framesPerSecond: Int { max(day.framesPerSecond, night.framesPerSecond) }
+    public var framesPerSecond: Int { max(day.framesPerSecond, night.framesPerSecond) }
 
-    private static func clips(_ scene: SceneInfo) -> (Clip, Clip) {
-        (Clip(scene, .day), Clip(scene, .night))
+    private static func clips(_ scene: SceneInfo, _ store: SceneStore) -> (Clip, Clip) {
+        (Clip(scene, .day, store: store), Clip(scene, .night, store: store))
     }
 }

@@ -17,7 +17,8 @@ Il faut macOS 14 ou plus et les outils en ligne de commande d'Apple. Xcode n'est
 | Dossier | Contenu |
 |---|---|
 | `Sources/OtterScreenCore` | Logique sans interface : soleil, modes, couverture des écrans, fréquence de localisation |
-| `Sources/OtterScreen` | L'app : lecture vidéo, fenêtres, menu, localisation |
+| `Sources/OtterScreenKit` | Le moteur : lecture vidéo, fenêtres, localisation, décors téléchargés. Aucun menu |
+| `Sources/OtterScreen` | L'app : une icône de barre des menus posée sur le moteur |
 | `Tests` | Tests de `OtterScreenCore` |
 | `Art` | Sources des rendus |
 | `Media` | Vidéos et images, un dossier par décor, **hors de git** |
@@ -34,6 +35,26 @@ python3 scripts/scene.py add volcan "Volcan endormi" jour.mp4 nuit.mp4
 Il faut `ffmpeg`. Les contraintes et la marche à suivre sont dans [AGENTS.md](AGENTS.md).
 
 `Media/` (environ 240 Mo) n'est pas versionné : un clone seul ne suffit donc pas pour compiler l'app. `MEDIA.sha256` décrit les fichiers attendus et `python3 scripts/scene.py check` les vérifie.
+
+## Dans une autre app
+
+Le moteur est un paquet Swift : le produit `OtterScreenKit` s'ajoute à une app, qui pilote alors les fonds d'écran elle-même, sans cette icône de barre des menus. C'est ce que fait [OtterIsland](https://github.com/RoYaL63/OtterIsland) avec son onglet OtterScreen.
+
+```swift
+.package(url: "https://github.com/RoYaL63/OtterScreen", branch: "main")
+```
+
+- `ScreenEngine` affiche un décor sur chaque écran et expose son état ; l'app hôte fournit l'interface.
+- `SceneLibrary` télécharge les décors à la demande : une app hôte ne les embarque pas.
+
+Les décors téléchargeables sont les fichiers joints à la version `decors` de ce dépôt : `catalog.json`, plus une archive et une miniature par décor. Après avoir ajouté ou refait un décor :
+
+```bash
+python3 scripts/publish.py            # fabrique build/decors/, pour vérifier
+python3 scripts/publish.py --upload   # publie : les apps signalent la mise à jour
+```
+
+Chaque décor porte une révision calculée sur ses médias. Tant que `Media/` ne change pas, relancer la commande ne change rien et aucune app ne signale de mise à jour.
 
 ## Énergie
 
