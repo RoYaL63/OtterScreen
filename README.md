@@ -47,6 +47,11 @@ Le moteur est un paquet Swift : le produit `OtterScreenKit` s'ajoute à une app,
 - `ScreenEngine` affiche un décor sur chaque écran et expose son état ; l'app hôte fournit l'interface.
 - `SceneLibrary` télécharge les décors à la demande : une app hôte ne les embarque pas.
 
+**Un seul moteur à la fois.** Si cette app et une app hôte sont installées sur le même Mac, une seule affiche le fond : deux vidéos l'une sur l'autre ne serviraient à rien et consommeraient le double. Le dernier moteur lancé l'emporte, l'autre s'arrête de lui-même (`EngineHost`, `ScreenEngine.onDisplaced`). Concrètement :
+
+- au lancement, si une autre app gère déjà le fond, OtterScreen demande qui doit le gérer : « Laisser … » (OtterScreen se ferme et ne s'ouvre plus à la connexion) ou « Gérer ici » ;
+- dans OtterIsland, l'onglet indique « Géré par l'app OtterScreen » et propose « Gérer ici ».
+
 Les décors téléchargeables sont les fichiers joints à la version `decors` de ce dépôt : `catalog.json`, plus une archive et une miniature par décor. Après avoir ajouté ou refait un décor :
 
 ```bash
@@ -61,3 +66,4 @@ Chaque décor porte une révision calculée sur ses médias. Tant que `Media/` n
 - La vidéo est en pause quand aucun écran ne laisse voir le bureau, en veille et en mode économie d'énergie. Elle reprend au même endroit.
 - Une vidéo n'est décodée qu'une fois, quel que soit le nombre d'écrans.
 - Seule l'ambiance visible (jour ou nuit) est chargée, sauf pendant les fondus.
+- Un seul moteur tourne par Mac, même si OtterIsland est installée aussi (voir « Dans une autre app »).

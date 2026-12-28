@@ -152,3 +152,18 @@ func publishedCatalogRefusesUnsafeNames(archive: String) {
     #expect(availability(of: scene, installedRevision: "v2") == .upToDate)
     #expect(availability(of: scene, installedRevision: "v1") == .updateAvailable)
 }
+
+// MARK: Un seul moteur à la fois
+
+@Test func latestEngineWins() {
+    // Le moteur déjà en marche cède au nouveau, pas l'inverse.
+    #expect(engineYields(myStart: 100, myPID: 10, otherStart: 200, otherPID: 20))
+    #expect(!engineYields(myStart: 200, myPID: 20, otherStart: 100, otherPID: 10))
+}
+
+@Test func simultaneousEnginesAgree() {
+    // Même instant : un seul des deux cède, quel que soit celui qui tranche.
+    let first = engineYields(myStart: 100, myPID: 10, otherStart: 100, otherPID: 20)
+    let second = engineYields(myStart: 100, myPID: 20, otherStart: 100, otherPID: 10)
+    #expect(first && !second)
+}

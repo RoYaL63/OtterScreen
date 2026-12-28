@@ -34,10 +34,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             prefs.set(catalog.scene(savedID: nil, legacyIndex: prefs.integer(forKey: "WallpaperIndex")).id, forKey: "Wallpaper")
         }
 
+        // Une autre app (OtterIsland) affiche déjà le fond : démarrer ici la
+        // ferait céder. C'est un choix, on le demande.
+        if let other = ScreenEngine.otherHost(), !asksToManageHere(insteadOf: other) {
+            yield()
+            return
+        }
+
         setUpMenu()
         engine.onChange = { [weak self] in self?.reflect() }
+        engine.onDisplaced = { [weak self] _ in self?.yield() }
         engine.start()
         reflect()
+    }
+
+    private func asksToManageHere(insteadOf other: EngineHost) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = "\(other.name) gère déjà le fond animé"
+        alert.informativeText = "Un seul des deux doit l'afficher : sinon deux fonds tournent l'un sur l'autre, pour rien. Si tu laisses \(other.name), OtterScreen se ferme et ne s'ouvrira plus à la connexion."
+        alert.addButton(withTitle: "Laisser \(other.name)")
+        alert.addButton(withTitle: "Gérer ici")
+        NSApp.activate(ignoringOtherApps: true)
+        return alert.runModal() == .alertSecondButtonReturn
+    }
+
+    /// Le fond est géré ailleurs : on se retire pour de bon, sans revenir à
+    /// la prochaine connexion.
+    private func yield() {
+        let login = LoginItem()
+        if login.isEnabled { try? login.toggle() }
+        NSApp.terminate(nil)
     }
 
     private func setUpMenu() {

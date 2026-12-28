@@ -60,6 +60,14 @@ public final class ScreenEngine {
     public private(set) var isRunning = false
     /// Appelé quand `scene`, `mode`, `status` ou un horaire change.
     public var onChange: @MainActor () -> Void = {}
+    /// Une autre app vient de démarrer son moteur : celui-ci s'est arrêté
+    /// pour ne pas afficher deux fonds. À l'app de dire quoi faire ensuite.
+    public var onDisplaced: @MainActor (EngineHost) -> Void = { _ in }
+
+    /// L'autre app qui affiche déjà le fond, s'il y en a une. `start()` la
+    /// fait céder : à vérifier avant de démarrer sans que l'utilisateur l'ait
+    /// demandé (au lancement de l'app, par exemple).
+    public static func otherHost() -> EngineHost? { EngineHost.other() }
 
     private let store: SceneStore
     private let prefs: UserDefaults
@@ -73,6 +81,8 @@ public final class ScreenEngine {
     private var displaysAsleep = false
     private var sessionInactive = false
     private var lastReport = ""
+    private var host: EngineHost?
+    private var hostObserver: NSObjectProtocol?
 
     /// - Parameters:
     ///   - scenes: les décors disponibles, au moins un.
@@ -115,6 +125,7 @@ public final class ScreenEngine {
         isRunning = true
         loadPreferences()
         wallpaper = Wallpaper(scene, store: store)
+        takeTurn()
 
         observeSystem()
         sun.onChange = { [weak self] in self?.refresh() }
@@ -135,6 +146,10 @@ public final class ScreenEngine {
         timer = nil
         for (center, observer) in observers { center.removeObserver(observer) }
         observers = []
+        if let hostObserver { DistributedNotificationCenter.default().removeObserver(hostObserver) }
+        hostObserver = nil
+        host?.withdraw()
+        host = nil
         sun.onChange = {}
         sun.disable()
         wallpaper?.close()
@@ -142,6 +157,22 @@ public final class ScreenEngine {
         lastReport = ""
         status = Status()
         onChange()
+    }
+
+    /// Annonce ce moteur aux autres apps, qui cèdent, et écoute leurs annonces
+    /// pour céder à son tour.
+    private func takeTurn() {
+        let host = EngineHost.mine
+        self.host = host
+        hostObserver = DistributedNotificationCenter.default().addObserver(forName: EngineHost.changed, object: nil, queue: .main) { [weak self] note in
+            let other = EngineHost(note.userInfo)
+            MainActor.assumeIsolated {
+                guard let self, let other, let mine = self.host, mine.yields(to: other) else { return }
+                self.stop()
+                self.onDisplaced(other)
+            }
+        }
+        host.announce()
     }
 
     private func observeSystem() {
