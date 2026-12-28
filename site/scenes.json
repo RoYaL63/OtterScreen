@@ -39,5 +39,32 @@
       {"when": "both", "text": "neon", "from": 27, "to": 38, "at": [67, 40], "zoom": 1.6},
       {"when": "both", "text": "bird_out", "from": 46, "to": 50, "at": [48, 27], "zoom": 1.8}
     ]
+  },
+  "sanctuary": {
+    "loop": 40,
+    "cues": [
+      {"when": "night", "text": "shooting", "from": 11, "to": 12.8, "at": [51, 14], "zoom": 1.8},
+      {"when": "both", "text": "ripple", "from": 26, "to": 29, "at": [47, 70], "zoom": 1.9}
+    ]
+  },
+  "space": {
+    "loop": 40,
+    "cues": [
+      {"when": "both", "text": "shooting", "from": 11, "to": 12.8, "at": [51, 28], "zoom": 1.8},
+      {"when": "both", "text": "satellite", "from": 25, "to": 34, "at": [57, 29], "zoom": 1.9}
+    ]
+  },
+  "coast": {
+    "loop": 40,
+    "cues": [
+      {"when": "night", "text": "shooting", "from": 11, "to": 12.8, "at": [51, 14], "zoom": 1.8},
+      {"when": "both", "text": "seabirds", "from": 23, "to": 36, "at": [55, 23], "zoom": 1.9}
+    ]
+  },
+  "desert": {
+    "loop": 40,
+    "cues": [
+      {"when": "both", "text": "sand", "from": 23, "to": 32, "at": [39, 55], "zoom": 1.9}
+    ]
   }
 }

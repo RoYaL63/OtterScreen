@@ -3,6 +3,10 @@
     { "id": "river", "title": "Rivière" },
     { "id": "refuge", "title": "Refuge islandais" },
     { "id": "library", "title": "Bibliothèque enchantée" },
-    { "id": "rooftop", "title": "Rooftop cyberpunk" }
+    { "id": "rooftop", "title": "Rooftop cyberpunk" },
+    { "id": "sanctuary", "title": "Sanctuaire japonais" },
+    { "id": "space", "title": "Observatoire orbital" },
+    { "id": "coast", "title": "Phare de la côte" },
+    { "id": "desert", "title": "Oasis du désert" }
   ]
 }
