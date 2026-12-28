@@ -1,6 +1,6 @@
 import Foundation
 
-public struct SceneInfo: Codable, Equatable {
+public struct SceneInfo: Codable, Equatable, Sendable {
     /// Nom du dossier dans `Media/`, enregistré dans les préférences : ne pas le renommer.
     public let id: String
     public let title: String

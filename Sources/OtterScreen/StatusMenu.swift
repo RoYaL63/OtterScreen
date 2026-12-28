@@ -1,34 +1,8 @@
 import Cocoa
 import OtterScreenCore
+import OtterScreenKit
 
-extension DisplayMode {
-    static let menuOrder: [DisplayMode] = [.adaptive, .animatedDay, .animatedNight, .stillAutomatic, .stillDay, .stillNight]
-
-    var title: String {
-        switch self {
-        case .adaptive: return "Animation adaptative"
-        case .stillAutomatic: return "Image fixe automatique"
-        case .stillDay: return "Image fixe de jour"
-        case .stillNight: return "Image fixe de nuit"
-        case .animatedDay: return "Animation de jour"
-        case .animatedNight: return "Animation de nuit"
-        }
-    }
-}
-
-enum Schedule: String, CaseIterable {
-    case dawn = "Dawn", dusk = "Dusk" // clés des préférences
-
-    var title: String { self == .dawn ? "Aube" : "Crépuscule" }
-    /// En demi-heures.
-    var choices: ClosedRange<Int> { self == .dawn ? 8...22 : 30...46 }
-
-    static func range(_ halfHours: Int) -> String {
-        String(format: "%02d h %02d – %02d h %02d", halfHours / 2, halfHours % 2 * 30, halfHours / 2 + 1, halfHours % 2 * 30)
-    }
-}
-
-/// Construit le menu et reflète l'état ; les décisions restent dans `AppDelegate`.
+/// Construit le menu et reflète l'état ; les décisions restent dans le moteur (`ScreenEngine`).
 final class StatusMenu: NSObject {
     let menu = NSMenu()
     private let scenes: [SceneInfo]
