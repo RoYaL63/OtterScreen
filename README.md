@@ -19,22 +19,21 @@ Il faut macOS 14 ou plus et les outils en ligne de commande d'Apple. Xcode n'est
 | `Sources/OtterwiseCore` | Logique sans interface : soleil, modes, couverture des écrans, fréquence de localisation |
 | `Sources/OtterwiseLive` | L'app : lecture vidéo, fenêtres, menu, localisation |
 | `Tests` | Tests de `OtterwiseCore` |
-| `Media` | Vidéos et images, **hors de git** |
+| `Art` | Sources des rendus |
+| `Media` | Vidéos et images, un dossier par décor, **hors de git** |
+| `scenes.json` | Liste des décors, dans l'ordre du menu |
 
-## Médias
+## Décors
 
-`Media/` (environ 230 Mo) n'est pas versionné : un clone seul ne suffit donc pas pour compiler l'app. `MEDIA.sha256` décrit les fichiers attendus. Pour chaque décor (préfixe vide, `Refuge`, `Library`, `Roof`) :
-
-- `Day.mp4`, `Night.mp4` : 24 images/s, sur secteur ;
-- `DayEco.mp4`, `NightEco.mp4` : 12 images/s, sur batterie ;
-- `Day.png`, `Night.png` : première image de la vidéo ;
-- `Thumb.png` : miniature du menu.
-
-Pour essayer un autre jeu : `MEDIA=/chemin/vers/dossier sh scripts/build.sh`. Pour l'adopter, le copier dans `Media/` puis :
+Ajouter ou remplacer un décor se fait sans toucher au code :
 
 ```bash
-(cd Media && shasum -a 256 *.mp4 *.png > ../MEDIA.sha256)
+python3 scripts/scene.py add volcan "Volcan endormi" jour.mp4 nuit.mp4
 ```
+
+Il faut `ffmpeg`. Les contraintes et la marche à suivre sont dans [AGENTS.md](AGENTS.md).
+
+`Media/` (environ 240 Mo) n'est pas versionné : un clone seul ne suffit donc pas pour compiler l'app. `MEDIA.sha256` décrit les fichiers attendus et `python3 scripts/scene.py check` les vérifie.
 
 ## Énergie
 

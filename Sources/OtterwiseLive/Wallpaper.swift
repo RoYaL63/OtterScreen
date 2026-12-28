@@ -35,13 +35,13 @@ final class Wallpaper {
     private(set) var day: Clip
     private(set) var night: Clip
 
-    init(_ place: Place) {
-        (day, night) = Self.clips(place)
+    init(_ scene: SceneInfo) {
+        (day, night) = Self.clips(scene)
     }
 
-    func select(_ place: Place) {
+    func select(_ scene: SceneInfo) {
         for clip in [day, night] { clip.update(.released, needed: false) }
-        (day, night) = Self.clips(place)
+        (day, night) = Self.clips(scene)
     }
 
     func rebuildWindows(for screens: [NSScreen], onScreen: Bool = true) {
@@ -65,7 +65,7 @@ final class Wallpaper {
 
     var framesPerSecond: Int { max(day.framesPerSecond, night.framesPerSecond) }
 
-    private static func clips(_ place: Place) -> (Clip, Clip) {
-        (Clip(name: place.prefix + "Day"), Clip(name: place.prefix + "Night"))
+    private static func clips(_ scene: SceneInfo) -> (Clip, Clip) {
+        (Clip(scene, .day), Clip(scene, .night))
     }
 }

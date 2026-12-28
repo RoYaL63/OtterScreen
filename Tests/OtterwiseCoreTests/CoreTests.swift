@@ -93,3 +93,18 @@ func solarDayInParis(month: Int, day: Int, hours: Double) {
     #expect(isCovered(screen, by: [CGRect(x: 0, y: 0, width: 990, height: 800)]))
     #expect(isCovered(.zero, by: []))
 }
+
+@Test func sceneCatalog() throws {
+    func catalog(_ ids: [String]) throws -> SceneCatalog {
+        try SceneCatalog(json: JSONEncoder().encode(["scenes": ids.map { SceneInfo(id: $0, title: $0) }]))
+    }
+    let four = try catalog(["volcan", "river", "refuge", "library"])
+    #expect(four.scene(savedID: "library", legacyIndex: 0).id == "library")
+    // Reprise de l'ancien réglage numéroté, quel que soit l'ordre du menu.
+    #expect(four.scene(savedID: nil, legacyIndex: 1).id == "refuge")
+    // Décor supprimé ou réglage aberrant : premier de la liste.
+    #expect(four.scene(savedID: "disparu", legacyIndex: 1).id == "volcan")
+    #expect(four.scene(savedID: nil, legacyIndex: 99).id == "volcan")
+    #expect(throws: SceneCatalog.Invalid.self) { try catalog([]) }
+    #expect(throws: SceneCatalog.Invalid.self) { try catalog(["a", "a"]) }
+}

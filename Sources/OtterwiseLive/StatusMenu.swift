@@ -31,10 +31,11 @@ enum Schedule: String, CaseIterable {
 /// Construit le menu et reflète l'état ; les décisions restent dans `AppDelegate`.
 final class StatusMenu: NSObject {
     let menu = NSMenu()
-    private(set) var placeItems: [NSMenuItem] = []
+    private let scenes: [SceneInfo]
+    private(set) var sceneItems: [NSMenuItem] = []
     private(set) var modeItems: [NSMenuItem] = []
 
-    var onPlace: (Place) -> Void = { _ in }
+    var onScene: (SceneInfo) -> Void = { _ in }
     var onMode: (DisplayMode) -> Void = { _ in }
     var onSchedule: (Schedule, Double) -> Void = { _, _ in }
     var onToggleSun: () -> Void = {}
@@ -48,22 +49,23 @@ final class StatusMenu: NSObject {
     private let loginItem = NSMenuItem(title: "Ouvrir à la connexion", action: #selector(toggleLogin), keyEquivalent: "")
     private var scheduleItems: [Schedule: NSMenuItem] = [:]
 
-    override init() {
+    init(scenes: [SceneInfo]) {
+        self.scenes = scenes
         super.init()
         menu.addItem(header)
         menu.addItem(.separator())
         menu.addItem(withTitle: "Fond d’écran", action: nil, keyEquivalent: "")
-        for place in Place.allCases {
-            let item = menu.addItem(withTitle: place.title, action: #selector(choosePlace(_:)), keyEquivalent: "")
+        for (index, scene) in scenes.enumerated() {
+            let item = menu.addItem(withTitle: scene.title, action: #selector(chooseScene(_:)), keyEquivalent: "")
             item.target = self
-            item.tag = place.rawValue
-            if let url = mediaURL(place.prefix + "Thumb", "png"), let image = NSImage(contentsOf: url) {
+            item.tag = index
+            if let url = SceneFiles.url(scene, "thumb.png"), let image = NSImage(contentsOf: url) {
                 image.size = NSSize(width: 76, height: 26)
                 item.image = image
                 // Depuis macOS 27, AppKit masque les images de menu sauf demande explicite.
                 if #available(macOS 27.0, *) { item.preferredImageVisibility = .visible }
             }
-            placeItems.append(item)
+            sceneItems.append(item)
         }
         menu.addItem(.separator())
         menu.addItem(withTitle: "Affichage", action: nil, keyEquivalent: "")
@@ -104,8 +106,8 @@ final class StatusMenu: NSObject {
 
     func setTitle(_ title: String) { header.title = title }
 
-    func mark(place: Place, mode: DisplayMode) {
-        for item in placeItems { item.state = item.tag == place.rawValue ? .on : .off }
+    func mark(scene: SceneInfo, mode: DisplayMode) {
+        for item in sceneItems { item.state = scenes[item.tag] == scene ? .on : .off }
         for item in modeItems { item.state = item.tag == mode.rawValue ? .on : .off }
     }
 
@@ -125,7 +127,7 @@ final class StatusMenu: NSObject {
         for choice in item.submenu?.items ?? [] { choice.state = choice.tag == halfHours ? .on : .off }
     }
 
-    @objc private func choosePlace(_ sender: NSMenuItem) { Place(rawValue: sender.tag).map(onPlace) }
+    @objc private func chooseScene(_ sender: NSMenuItem) { onScene(scenes[sender.tag]) }
     @objc private func chooseMode(_ sender: NSMenuItem) { DisplayMode(rawValue: sender.tag).map(onMode) }
     @objc private func chooseSchedule(_ sender: NSMenuItem) {
         guard let key = sender.representedObject as? String, let schedule = Schedule(rawValue: key) else { return }

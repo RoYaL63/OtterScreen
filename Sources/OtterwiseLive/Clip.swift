@@ -2,44 +2,41 @@ import AVFoundation
 import OtterwiseCore
 import QuartzCore
 
-enum Place: Int, CaseIterable {
-    case river = 0, refuge, library, rooftop // valeurs enregistrées dans les préférences
-
-    var title: String {
-        switch self {
-        case .river: return "Rivière"
-        case .refuge: return "Refuge islandais"
-        case .library: return "Bibliothèque enchantée"
-        case .rooftop: return "Rooftop cyberpunk"
+/// Fichiers d'un décor dans le bundle : `Scenes/<id>/`.
+enum SceneFiles {
+    static func catalog() throws -> SceneCatalog {
+        guard let url = Bundle.main.url(forResource: "scenes", withExtension: "json") else {
+            throw SceneCatalog.Invalid(reason: "scenes.json absent du bundle")
         }
+        return try SceneCatalog(json: Data(contentsOf: url))
     }
 
-    var prefix: String {
-        switch self {
-        case .river: return ""
-        case .refuge: return "Refuge"
-        case .library: return "Library"
-        case .rooftop: return "Roof"
-        }
+    static func url(_ scene: SceneInfo, _ file: String) -> URL? {
+        let url = Bundle.main.resourceURL?.appendingPathComponent("Scenes/\(scene.id)/\(file)")
+        if let url, FileManager.default.fileExists(atPath: url.path) { return url }
+        NSLog("Otterwise Live : média manquant %@/%@", scene.id, file)
+        return nil
     }
 }
 
-func mediaURL(_ name: String, _ ext: String) -> URL? {
-    let url = Bundle.main.url(forResource: name, withExtension: ext)
-    if url == nil { NSLog("Otterwise Live : média manquant %@.%@", name, ext) }
-    return url
-}
+enum Phase: String { case day, night }
 
 /// Une ambiance (jour ou nuit d'un décor) : une image fixe et un lecteur, partagés par tous les écrans.
 final class Clip {
-    let name: String
+    let scene: SceneInfo
+    let phase: Phase
     private(set) var still: CGImage?
     private(set) var player: AVQueuePlayer?
     private(set) var state = ClipState.released
     private var looper: AVPlayerLooper?
     private var quality: Quality?
 
-    init(name: String) { self.name = name }
+    init(_ scene: SceneInfo, _ phase: Phase) {
+        self.scene = scene
+        self.phase = phase
+    }
+
+    var name: String { "\(scene.id)/\(phase.rawValue)" }
 
     var framesPerSecond: Int {
         if case .playing(let quality) = state { return quality.framesPerSecond }
@@ -49,7 +46,7 @@ final class Clip {
     /// `needed` vaut faux quand le mélange jour/nuit rend l'ambiance invisible : tout est alors libéré.
     func update(_ target: ClipState, needed: Bool) {
         if needed {
-            if still == nil { still = Self.loadStill(name) }
+            if still == nil { still = loadStill() }
         } else {
             still = nil
         }
@@ -72,7 +69,7 @@ final class Clip {
 
     private func load(_ wanted: Quality) {
         unload()
-        guard let url = mediaURL(name + (wanted == .eco ? "Eco" : ""), "mp4") else { return }
+        guard let url = SceneFiles.url(scene, phase.rawValue + (wanted == .eco ? "-eco" : "") + ".mp4") else { return }
         let player = AVQueuePlayer()
         player.isMuted = true
         player.preventsDisplaySleepDuringVideoPlayback = false
@@ -89,8 +86,8 @@ final class Clip {
         quality = nil
     }
 
-    private static func loadStill(_ name: String) -> CGImage? {
-        guard let url = mediaURL(name, "png"), let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+    private func loadStill() -> CGImage? {
+        guard let url = SceneFiles.url(scene, phase.rawValue + ".png"), let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         return CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
     }
 }

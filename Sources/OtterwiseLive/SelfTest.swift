@@ -3,14 +3,16 @@ import Cocoa
 import OtterwiseCore
 
 /// Vérifie le vrai bundle (médias, lecture, pause) sans rien afficher ni toucher aux préférences.
-/// Lancement : OtterwiseLive --self-test
+/// Lancement : OtterwiseLive --self-test [identifiants de décors]
 enum SelfTest {
     private struct Failure: Error { let message: String }
 
-    static func run() -> Int32 {
+    static func run(only ids: [String]) -> Int32 {
         do {
-            try checkMenu()
-            for place in Place.allCases { try check(place) }
+            let scenes = try SceneFiles.catalog().scenes
+            for id in ids { try expect(scenes.contains { $0.id == id }, "décor inconnu : \(id)") }
+            try checkMenu(scenes)
+            for scene in scenes where ids.isEmpty || ids.contains(scene.id) { try check(scene) }
             print("PASS")
             return 0
         } catch {
@@ -30,22 +32,22 @@ enum SelfTest {
 
     private static func time(_ clip: Clip) -> Double { clip.player?.currentTime().seconds ?? 0 }
 
-    private static func checkMenu() throws {
-        let menu = StatusMenu()
-        try expect(menu.placeItems.count == Place.allCases.count, "décors du menu")
-        for item in menu.placeItems {
+    private static func checkMenu(_ scenes: [SceneInfo]) throws {
+        let menu = StatusMenu(scenes: scenes)
+        try expect(menu.sceneItems.count == scenes.count, "décors du menu")
+        for item in menu.sceneItems {
             try expect(item.image != nil, "miniature absente : \(item.title)")
             if #available(macOS 27.0, *) { try expect(item.preferredImageVisibility == .visible, "miniature masquée : \(item.title)") }
         }
         for mode in DisplayMode.allCases {
-            menu.mark(place: .refuge, mode: mode)
+            menu.mark(scene: scenes[0], mode: mode)
             try expect(menu.modeItems.filter { $0.state == .on }.map(\.tag) == [mode.rawValue], "coche du mode \(mode)")
         }
     }
 
-    private static func check(_ place: Place) throws {
-        let name = place.title
-        let wallpaper = Wallpaper(place)
+    private static func check(_ scene: SceneInfo) throws {
+        let name = scene.title
+        let wallpaper = Wallpaper(scene)
         // Deux fenêtres, même avec un seul écran, pour tester le lecteur partagé.
         wallpaper.rebuildWindows(for: [NSScreen.screens[0], NSScreen.screens[0]], onScreen: false)
         let day = wallpaper.day, night = wallpaper.night
@@ -82,7 +84,7 @@ enum SelfTest {
         wallpaper.update(.playing(.full), mix: 0.5)
         wait(3) { time(day) > 0.2 && time(night) > 0.2 }
         try expect(time(day) > 0.2 && time(night) > 0.2, "\(name) : fondu")
-        wallpaper.select(place)
+        wallpaper.select(scene)
         try expect(day.player == nil && night.player == nil && day.still == nil, "\(name) : libération")
     }
 }

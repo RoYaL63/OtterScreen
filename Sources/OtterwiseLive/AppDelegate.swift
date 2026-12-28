@@ -4,16 +4,24 @@ import OtterwiseCore
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let prefs = UserDefaults.standard
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    private let statusMenu = StatusMenu()
+    private let catalog: SceneCatalog
+    private let statusMenu: StatusMenu
     private let sun = SunTracker()
     private var wallpaper: Wallpaper!
-    private var place = Place.river
+    private var scene: SceneInfo
     private var mode = DisplayMode.adaptive
     private var displaysAsleep = false
     private var sessionInactive = false
     private var lastReport = ""
     private let reportURL = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent("Library/Caches/local.otterwise.live.txt")
+
+    init(catalog: SceneCatalog) {
+        self.catalog = catalog
+        statusMenu = StatusMenu(scenes: catalog.scenes)
+        scene = catalog.scenes[0]
+        super.init()
+    }
 
     private var asleep: Bool { displaysAsleep || sessionInactive }
     private var followsSun: Bool { prefs.bool(forKey: "Solar") }
@@ -26,9 +34,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         prefs.register(defaults: ["Solar": true, Schedule.dawn.rawValue: 7.0, Schedule.dusk.rawValue: 19.0])
-        place = Place(rawValue: prefs.integer(forKey: "WallpaperIndex")) ?? .river
+        scene = catalog.scene(savedID: prefs.string(forKey: "Wallpaper"), legacyIndex: prefs.integer(forKey: "WallpaperIndex"))
         mode = DisplayMode(rawValue: prefs.integer(forKey: "WallpaperMode")) ?? .adaptive
-        wallpaper = Wallpaper(place)
+        wallpaper = Wallpaper(scene)
 
         setUpMenu()
         observeSystem()
@@ -41,11 +49,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func setUpMenu() {
         statusItem.button?.image = NSImage(systemSymbolName: "water.waves", accessibilityDescription: "Otterwise Live")
         statusItem.menu = statusMenu.menu
-        statusMenu.mark(place: place, mode: mode)
+        statusMenu.mark(scene: scene, mode: mode)
         statusMenu.markLogin(LoginItem.isEnabled)
         for schedule in Schedule.allCases { statusMenu.markSchedule(schedule, hour: prefs.double(forKey: schedule.rawValue)) }
 
-        statusMenu.onPlace = { [weak self] in self?.select($0) }
+        statusMenu.onScene = { [weak self] in self?.select($0) }
         statusMenu.onMode = { [weak self] in self?.select($0) }
         statusMenu.onSchedule = { [weak self] schedule, hour in
             self?.prefs.set(hour, forKey: schedule.rawValue)
@@ -87,19 +95,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func select(_ newPlace: Place) {
-        guard newPlace != place else { return }
-        place = newPlace
-        prefs.set(place.rawValue, forKey: "WallpaperIndex")
-        statusMenu.mark(place: place, mode: mode)
-        wallpaper.select(place)
+    private func select(_ newScene: SceneInfo) {
+        guard newScene != scene else { return }
+        scene = newScene
+        prefs.set(scene.id, forKey: "Wallpaper")
+        statusMenu.mark(scene: scene, mode: mode)
+        wallpaper.select(scene)
         refresh()
     }
 
     private func select(_ newMode: DisplayMode) {
         mode = newMode
         prefs.set(mode.rawValue, forKey: "WallpaperMode")
-        statusMenu.mark(place: place, mode: mode)
+        statusMenu.mark(scene: scene, mode: mode)
         refresh()
     }
 
@@ -137,7 +145,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func report(mix: Float, sunDetail: String, visible: [Bool], context: String) {
         let phase = mix == 0 ? "Jour" : mix == 1 ? "Nuit" : "Fondu · nuit \(Int((mix * 100).rounded())) %"
         let fps = wallpaper.framesPerSecond
-        var info = "\(place.title) · \(mode.title) · \(sunDetail) · \(phase) \(context)"
+        var info = "\(scene.title) · \(mode.title) · \(sunDetail) · \(phase) \(context)"
         for (window, isVisible) in zip(wallpaper.windows, visible) {
             info += " \(window.frame) visible=\(isVisible) fps=\(isVisible ? fps : 0) day=\(window.day.video.isReadyForDisplay) night=\(window.night.video.isReadyForDisplay)"
         }

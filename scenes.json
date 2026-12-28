@@ -1,0 +1,8 @@
+{
+  "scenes": [
+    { "id": "river", "title": "Rivière" },
+    { "id": "refuge", "title": "Refuge islandais" },
+    { "id": "library", "title": "Bibliothèque enchantée" },
+    { "id": "rooftop", "title": "Rooftop cyberpunk" }
+  ]
+}

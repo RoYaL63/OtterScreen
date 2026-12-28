@@ -1,5 +1,6 @@
 #!/bin/sh
 # Tests de la logique, puis vérification du bundle assemblé (aucune fenêtre affichée).
+# sh scripts/test.sh [id…] limite la vérification à certains décors.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -10,4 +11,4 @@ if [ -f "$plugin" ]; then
 else
   swift test
 fi
-build/OtterwiseLive.app/Contents/MacOS/OtterwiseLive --self-test
+build/OtterwiseLive.app/Contents/MacOS/OtterwiseLive --self-test "$@"
