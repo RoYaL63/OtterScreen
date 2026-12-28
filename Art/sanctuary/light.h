@@ -1,3 +1,4 @@
+#include "motion.h"
 #include <cmath>
 #include <algorithm>
 #include <cstdio>
@@ -48,33 +49,37 @@ void still(){
 void glitter(int x0,int y0,int w,int h){
  for(int i=0;i<110;i++){
  double x=x0+w*rnd(),y=y0+h*rnd(),p=rnd()*tau;
- double a=pow(.5+.5*cos((2+i%5)*T+p),6);
- glow(x+4*sin(T+p),y,2+a*9,.74,a*(night?27:36),.85,.94,1);
+ double gust=motion::wind(sec/40.+y*.001,7);
+ double a=pow(.5+.5*cos((2+i%5)*T+p+gust),6);
+ glow(x+4*sin(T+p)+6*gust,y+.6*gust,2+a*9,.74,a*(night?27:36),.85,.94,1);
  }}
 void meteor(double x,double y){
  double f=sec-11;
  if(f<0||f>1.8)return;
  for(int i=0;i<110;i++){
  double u=f-.003*i;
- glow(x-251*u,y+88*u,1.56,1.15,65*s(u*4)*s((1.8-f)*2)*sq(1-i/110.),.74,.94,1);
+ glow(x-222*u-14*u*u,y+68*u+11*u*u,1.56,1.15,65*s(u*4)*s((1.8-f)*2)*sq(1-i/110.),.74,.94,1);
  }}
 void stars(int x0,int y0,int w,int h){
  for(int i=0;i<106;i++){
  double x=x0+w*rnd(),y=y0+h*rnd(),p=tau*rnd();
- double k=pow(.5+.5*sin(p+T*(1+i%4)),4);
+ double k=pow(.5+.5*sin(p+T*(1+i%4)+motion::wind(sec/40,i,11)),4);
  glow(x,y,1.1,1.1,25+72*k);
  if(i%13==0)glow(x,y,3,3,k*17);
  }}
 void swarm(int x,int y,int w,int h){
  for(int j=0;j<24;j++){
  double a=tau*rnd(),b=x+rnd()*w+21*sin(T+a),c=y+rnd()*h+14*cos(2*T+a);
- double k=pow(.5+.5*cos(a+T*(2+j%3)),4);
+ b+=37*motion::wind(sec/40,j,9)+13*motion::wind(sec/40,90);
+ c+=26*motion::wind(sec/40-.012,j+61,13);
+ double k=pow(.5+.5*cos(a+T*(2+j%3)+motion::wind(sec/40,j+41)),4);
  glow(b,c,1.6,1.6,171*k,1,1,.46);glow(b,c,7,7,31*k,1,.84,.29);
  }}
 void steam(int x,int y){
  for(int j=1;j<85;j++){
  double p=j/85.;
- glow(x-20*p+9*p*sin(10*p-4*T),y-j,2+6*p,1.1,11*s(p/.2)*s((1-p)/.7),1,.95,.89);
+ double curl=motion::wind(sec/40-.064*p,11,23);
+ glow(x-20*p+9*p*sin(10*p-4*T)+17*p*curl,y-j,2+6*p,1.1,(11+4*curl)*s(p/.2)*s((1-p)/.7),1,.95,.89);
  }}
 void animate();
 int main(int argc,char** argv){

@@ -1,3 +1,4 @@
+#include "../sanctuary/motion.h"
 #include <cmath>
 #include <algorithm>
 #include <cstdio>
@@ -43,20 +44,20 @@ for(int y=420;y<804;y++)for(int x=776;x<1402;x++){
  blend(x,y,.23*s((l-61)/66)*sq(.5+.5*sin(phase*10+.56*sin(t*2)+.04*x)),230,252,255);
  }}
 for(int n=0;n<27;n++){
- double z=(n+.5)/27.,y=425+210*z*z,x=817+(7+64*z)*sin(2.4*n)+12*sin(12*z)+5*sin(2*t+n);
+ double z=(n+.5)/27.,y=425+210*z*z,x=817+(7+64*z)*sin(2.4*n)+12*sin(12*z)+5*sin(2*t+n)+3*motion::wind(f/960.,n);
  double a=(.5+.5*cos((2+n%4)*t+n*7.9))*(1-z);
  for(int j=-22;j<=22;j++)glow(x+j,y+.66*sin(.12*j+3*t+n),1,.7+z,9*a*exp(-sq(j/(6+9*z))),.57,.82,1);
 }
 for(int j=0;j<2;j++)for(int h=1;h<89;h++){
 double p=h/89.,q=7*t-8*p+j*3.1;
-double x=1144+j*7-46*p+sin(q)*(2+7*p)+3*sin(4*t-13*p);
+double x=1144+j*7-46*p+14*p*motion::wind(f/960.-p*.053,27,19)+sin(q)*(2+7*p)+3*sin(4*t-13*p);
 glow(x,549-h,1.35+4*p,1.25,28*(1-p)*s(h/10.)*(.65+.35*sin(q+1)));}
 mt19937 g(752);
 for(int j=0;j<42;j++){
  double X=j%2?175+g()%484:1370+g()%416,Y=300+g()%253,A=g()%628*.01;
  if(j<9){X=450+g()%280;Y=498+g()%222;}
  if(j>36){X=944+g()%155;Y=420+g()%122;}
- X+=21*sin(t+A)+8*sin(3*t+2*A);Y+=18*sin(2*t+A)+7*cos(3*t-A);
+ X+=27*motion::wind(f/960.,j,11)+21*sin(t+A)+8*sin(3*t+2*A);Y+=14*motion::wind(f/960.-.015,j+2,9)+18*sin(2*t+A)+7*cos(3*t-A);
  double l=pow(.5+.5*sin(A+(3+j%4)*t+.8*cos(t*2+j)),2.3),r=1.1+.36*(j%4);
  glow(X,Y,r*6,r*6,17*l,1,.75,.1);glow(X,Y,r*2.7,r*2.7,51*l,1,.81,.13);
  glow(X,Y,r,r,282*l,1,.95,.42);

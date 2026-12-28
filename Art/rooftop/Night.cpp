@@ -1,3 +1,4 @@
+#include "../sanctuary/motion.h"
 #include <cmath>
 #include <algorithm>
 #include <cstdio>
@@ -36,14 +37,14 @@ void resampleAt(int x,int y,double u,double v,double mix=1){
  out[y][x][c]=round(src[y][x][c]+mix*(p-src[y][x][c]));
  }}
 void lamp(double x,double y,double rad,double amt,double phase){
- double a=amt*(.43+.28*sin(23*T+phase+.7*sin(41*T))+.16*cos(58*T+phase)+.1*sin(79*T+.8*phase)+.24*sin(5*T+phase));
+ double a=amt*(.43+.17*motion::wind(sec/60.,int(phase*41),59)+.28*sin(23*T+phase+.7*sin(41*T))+.16*cos(58*T+phase)+.1*sin(79*T+.8*phase)+.24*sin(5*T+phase));
  glow(x,y,rad,rad*1.12,a,1,.54,.18);
  glow(x,y,rad*.41,rad*.55,a*1.3,1,.8,.42);
 }
 void vapor(int x0,int y0,int length,double w,double scale){
  for(int i=1;i<=length;i++){
  double p=double(i)/length;
- double shift=w*p*(.63*sin(6*T-6*p)+.31*cos(9*T-p*11)+.34*sin(3*T));
+ double shift=17*p*motion::wind(sec/60.-.04*p,24,31)+w*p*(.63*sin(6*T-6*p)+.31*cos(9*T-p*11)+.34*sin(3*T));
  double xx=x0+scale*(sin(9*p-4*T)*(.16+.84*p)*13-15*p)-shift*.6;
  glow(xx,y0-i,3+6*p,1.18,10*s(p/.1)*s((1-p)/.84)*(.7+.3*sin(5*T-10*p)),1,.9,.8);
  }}
@@ -52,7 +53,7 @@ void breathe(int x0,int y0,int w,int h,double phase){
 void blink(int cx,int cy,double w,double h,double tilt){
  double times[]={3.8,11.4,17.4};
  double b=0;
- for(double z:times){double q=fmod(sec,20.)-z-.19*scene;b+=s((q+.15)/.13)*s((.23-q)/.21);}
+ for(double z:times){double q=fmod(sec,20.)-z-.19*scene-.52*motion::wind(sec/60.,int(z));b+=s((q+.15)/.13)*s((.23-q)/.21);}
  if(b<.001)return;
  for(int x=cx-int(w)-2;x<=cx+int(w)+2;x++){
  double u=(x-cx)/w;
@@ -91,7 +92,7 @@ void roof(){
  tone(x,y,m*a*(mag*24+f*4),1,.25,.71);
  tone(x,y,m*b*(cyan*26+f*4),.19,.8,1);
  }
- double car=fract(T/tau+.157);
+ double car=fract(T/tau+.157);car=.64*car+.36*motion::ease(car);
  double x0=700+876*car,y0=286-85*car+9*sin(2*T);
  double vis=s(car/.105)*s((1-car)/.18);
  for(int pass=0;pass<2;pass++)for(int y=258;y<288;y++)for(int x=837;x<=923;x++){
@@ -112,7 +113,8 @@ void roof(){
  for(int j=0;j<800;j++){
  double r=rnd(),x=235+1690*rnd();int speed=12+int(21*r);
  double y=fract(rnd()+speed*T/tau)*850-27;
- x-=.047*y+2*sin(3*T);
+ double slant=.047+.029*motion::wind(sec/60.-y*.000008,36,19);
+ x-=slant*y+2*sin(3*T);
  double alpha=s((x-630)/98.)*s((1880-x)/80.);
  if(x<560)alpha=s((x-262)/60.)*s((555-x)/38.)*s((316-y)/41.)*s((y-165)/38.);
  double bottom=x<805?275:x<985?377:x<1500?572:340;
@@ -121,14 +123,14 @@ void roof(){
  if(!alpha)continue;
  int len=6+int(18*r);
  for(int k=0;k<len;k++){
- double X=x+k*.046;int i=X,l=int(y)-k;if(l<0||l>=H)continue;
+ double X=x+k*slant;int i=X,l=int(y)-k;if(l<0||l>=H)continue;
  double a=alpha*(.075+.27*r)*(1-k/double(len));
  blend(i,l,a*(1-X+i),164,203,255);blend(i+1,l,a*(X-i),164,203,255);
  }}
  for(int j=0;j<112;j++){
  double x=1008+rnd()*880,y=594+210*rnd();
  double time=fract(rnd()+T/tau*(24+j%17));
- double r=(2+19*time)*(.5+rnd()*.8);
+ double r=(2+19*time*(1.55-.55*time))*(.5+rnd()*.8);
  if(y<610+.118*(x-1130)|| (x>1580&&y<718) || (x<1100&&y>668))continue;
  double v=(1-time)*(1-time)*.68;
  for(int k=0;k<75;k++){
@@ -177,8 +179,10 @@ struct Bird{
  }
  void draw(double flight,double beat,double gaze){
  double still=1-flight;
- wing(beat-.22,true,flight);
- double tail=11*still+2*sin(3*sec)+5*gaze*.55;
+ wing(beat-.36,true,flight);
+ double tail=11*still+2*sin(3*sec)+1.55*gaze+flight*4*sin(beat-1.08);
+ for(double t:{7.31,16.49,32.72,46.6})
+  if(sec>t)tail+=9*sin(13*(sec-t))*exp(-5*(sec-t));
  stroke(9,4,43,tail+3,4,0x151b32);stroke(10,2,43,tail,3,0x344c6c);stroke(13,0,42,tail-2,1,0x7094b0);
  for(int i:{-6,5}){
  double x0=i+5*flight;
@@ -189,7 +193,7 @@ struct Bird{
  shape(-3,6,17,11,.12,0xb7afab);
  shape(-11,1,11,12,-.3,0xd97542);
  shape(-13,0,8,7,-.3,0xfdac61);
- double hx=-13+gaze*.65,hy=-11-5*still+1.3*sin(3*sec)+gaze;
+ double hx=-13+gaze*.65+1.4*motion::wind(sec/60.,2,47),hy=-11-5*still+1.3*sin(3*sec)+gaze;
  shape(hx,hy,12,11,0,0x394659);
  shape(hx-4,hy+3,9,8,.35,0xec8742);
  shape(hx-9,hy,6,2.1,0,0x553535);
@@ -237,16 +241,18 @@ void events(){
  }}
  if(sec<3||sec>51)return;
  double u=clamp((sec-3)/4.3,0.,1.),v=clamp((sec-46.6)/4.1,0.,1.);
- double q=1-u,phase=sec*21+.65*sin(4*sec);
+ double q=1-u,phase=sec*17.4+.88*sin(3*sec)+1.25*motion::wind(sec/60.,37,32);
  double flight=1-s((sec-6.92)/.55)+s((sec-46.26)/.46);
  auto pulse=[](double t,double w){return exp(-sq((sec-t)/w));};
  double step=s((sec-16.1)/.4)-s((sec-32.3)/.42);
- double hop=pulse(16.3,.12)+pulse(32.51,.13);
+ double hop=pulse(16.3,.113)+pulse(32.51,.119);
+ double brace=pulse(16.05,.087)+pulse(32.27,.09)+pulse(46.43,.14);
+ double settle=pulse(16.52,.083)+pulse(32.74,.085)+pulse(7.37,.13);
  double x=1095+754*q*q-394*v*v-26*step+22*sin(q*9)*sin(q*M_PI);
  double y=413-281*q*q-468*v*v-54*sin(v*M_PI)+18*sin(q*13)*sin(q*M_PI)
-   -12*hop+3.1*pulse(7.37,.13)+3*pulse(46.43,.14)+flight*2.8*sin(phase-.6);
+   -12*hop+2.6*settle+3.2*brace+flight*2.8*sin(phase-.6);
  double gaze=-2*pulse(11,.7)+3*pulse(19,.85)-3*pulse(26.63,.43)+2.4*pulse(38,.54)+.63*sin(sec*1.6);
- double pitch=.015-.35*q+.58*v+.16*flight*cos(phase-.45)+.06*gaze+.19*pulse(46.61,.3);
+ double pitch=.015-.35*q+.58*v+.16*flight*cos(phase-.45)+.041*gaze+.15*brace-.12*settle+.19*pulse(46.61,.3);
  Bird bird{x,y,.932-.62*q-.48*v,pitch,s(u/.23)*s((1-v)/.11)};
  bird.draw(flight,phase,gaze);
 }

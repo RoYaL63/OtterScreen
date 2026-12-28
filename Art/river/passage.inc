@@ -7,7 +7,7 @@ void event(double sec){
  bool white=j==1;
  double t=sec-(white?5.7:6.48),dir=white?1:-1;
  if(t<-2||t>3.5)continue;
- double cx=(white?833:873)+dir*68*t,cy=white?524:491;
+ double cx=(white?833:873)+dir*(58*t+10*sin(1.62*t+.2*j)),cy=white?524:491;
  for(int k=0;k<3;k++){
  double age=t+1.02-.62*k;
  if(age<0||age>2.42)continue;

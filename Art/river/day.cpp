@@ -1,3 +1,4 @@
+#include "../sanctuary/motion.h"
 #include <cmath>
 #include <algorithm>
 #include <cstdio>
@@ -45,7 +46,7 @@ for(int y=592;y<752;y++)for(int x=838;x<1402;x++){
 }
 for(int j=0;j<2;j++)for(int h=1;h<89;h++){
 double p=h/89.,q=4*t-8*p+j*3.1;
-double x=1144+drift+80*rot+j*7-46*p+sin(q)*(2+7*p)+3*sin(2*t-13*p);
+double x=1144+drift+80*rot+j*7-46*p+14*p*motion::wind(f/960.-p*.053,27,19)+sin(q)*(2+7*p)+3*sin(2*t-13*p);
 glow(x,549+bob+rot*42-breath*1.65-h,1.35+4*p,1.25,42*(1-p)*s(h/10.)*(.65+.35*sin(q+1)));}
 mt19937 g(72);
 for(int j=0;j<75;j++){
@@ -54,7 +55,7 @@ double l=pow(.5+.5*sin(A+(3+j%5)*t),7);
 glow(X+5*sin(t+A),Y+1.4*sin(3*t+A),2+10*l,.68+p*.55,50*l*(1-.68*p));}
 for(int j=0;j<6;j++){
 double X=j%2?175+g()%430:1360+g()%435,Y=235+g()%219,A=g()%628*.01;
-X+=22*sin(t+A);Y+=15*sin(2*t+A)+6*cos(3*t-A);
+X+=20*motion::wind(f/960.,j,13)+22*sin(t+A);Y+=14*motion::wind(f/960.-.015,j+2,9)+15*sin(2*t+A)+6*cos(3*t-A);
 double l=pow(.5+.5*sin(A+(2+j%3)*t),3);
 glow(X,Y,5,5,22*l);glow(X,Y,1.45,1.4,104*l);}
 event(f/24.);fwrite(out,1,sizeof out,stdout);

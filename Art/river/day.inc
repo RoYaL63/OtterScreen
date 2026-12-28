@@ -2,7 +2,7 @@ B fish[160][480][4];
 void event(double sec){
  double t=sec-6;
  if(t<-2||t>5)return;
- double X=938+65*t;
+ double X=938+54*t+9*sin(1.7*t);
  for(int k=0;k<4;k++){
  double age=t+1.02-.47*k;
  if(age<0||age>3.1)continue;
@@ -20,7 +20,7 @@ void event(double sec){
  double u=x-X, phase=t+.0065*u, tail=s((15-u)/68.);
  double level=529-.021*(x-938)+2.7*tail*sin(8*t-u*.048);
  double h=23*phase*phase-6+.00065*u*u;
- double center=level+h+tail*tail*4.6*sin(t*9-u*.06);
+ double center=level+h+tail*tail*4.6*sin(t*8+.6*sin(3*t)-u*.06);
  for(int y=569;y>=496;y--){
  double depth=y-level,sub=s((depth+.7)/2.);
  double l=u+sub*1.1*sin(.74*depth+t*6);
