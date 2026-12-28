@@ -1,5 +1,5 @@
 import Cocoa
-import OtterwiseCore
+import OtterScreenCore
 
 extension DisplayMode {
     static let menuOrder: [DisplayMode] = [.adaptive, .animatedDay, .animatedNight, .stillAutomatic, .stillDay, .stillNight]
@@ -42,7 +42,7 @@ final class StatusMenu: NSObject {
     var onRetryPosition: () -> Void = {}
     var onToggleLogin: () -> Void = {}
 
-    private let header = NSMenuItem(title: "Otterwise Live", action: nil, keyEquivalent: "")
+    private let header = NSMenuItem(title: "OtterScreen", action: nil, keyEquivalent: "")
     private let sunItem = NSMenuItem(title: "Suivre le soleil", action: #selector(toggleSun), keyEquivalent: "")
     private let sunDetail = NSMenuItem()
     private let retryItem = NSMenuItem(title: "Actualiser la position", action: #selector(retryPosition), keyEquivalent: "")

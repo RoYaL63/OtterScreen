@@ -1,5 +1,5 @@
 import AVFoundation
-import OtterwiseCore
+import OtterScreenCore
 import QuartzCore
 
 /// Fichiers d'un décor dans le bundle : `Scenes/<id>/`.
@@ -14,7 +14,7 @@ enum SceneFiles {
     static func url(_ scene: SceneInfo, _ file: String) -> URL? {
         let url = Bundle.main.resourceURL?.appendingPathComponent("Scenes/\(scene.id)/\(file)")
         if let url, FileManager.default.fileExists(atPath: url.path) { return url }
-        NSLog("Otterwise Live : média manquant %@/%@", scene.id, file)
+        NSLog("OtterScreen : média manquant %@/%@", scene.id, file)
         return nil
     }
 }

@@ -2,13 +2,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "OtterwiseLive",
+    name: "OtterScreen",
     platforms: [.macOS(.v14)],
     targets: [
         // Logique pure, sans interface : c'est ce que couvrent les tests.
-        .target(name: "OtterwiseCore"),
-        .executableTarget(name: "OtterwiseLive", dependencies: ["OtterwiseCore"]),
-        .testTarget(name: "OtterwiseCoreTests", dependencies: ["OtterwiseCore"]),
+        .target(name: "OtterScreenCore"),
+        .executableTarget(name: "OtterScreen", dependencies: ["OtterScreenCore"]),
+        .testTarget(name: "OtterScreenCoreTests", dependencies: ["OtterScreenCore"]),
     ],
     swiftLanguageModes: [.v5]
 )

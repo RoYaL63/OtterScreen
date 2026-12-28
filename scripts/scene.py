@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gère les décors d'Otterwise Live.
+"""Gère les décors d'OtterScreen.
 
   python3 scripts/scene.py add <id> "<Titre>" <jour.mp4> <nuit.mp4>
       Contrôle les deux vidéos, fabrique les versions éco, les images fixes et

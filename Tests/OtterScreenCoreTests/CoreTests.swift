@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OtterwiseCore
+@testable import OtterScreenCore
 
 private let paris: Calendar = {
     var c = Calendar(identifier: .gregorian)
@@ -107,4 +107,12 @@ func solarDayInParis(month: Int, day: Int, hours: Double) {
     #expect(four.scene(savedID: nil, legacyIndex: 99).id == "volcan")
     #expect(throws: SceneCatalog.Invalid.self) { try catalog([]) }
     #expect(throws: SceneCatalog.Invalid.self) { try catalog(["a", "a"]) }
+}
+
+@Test func legacySettings() {
+    let old: [String: Any] = ["WallpaperIndex": 2, "WallpaperMode": 4, "Dawn": 6.5, "NSWindow Frame": "x"]
+    let imported = settingsToImport(from: old, current: ["WallpaperMode": 1])
+    #expect(Set(imported.keys) == ["WallpaperIndex", "Dawn"])
+    #expect(imported["WallpaperIndex"] as? Int == 2)
+    #expect(settingsToImport(from: [:], current: [:]).isEmpty)
 }

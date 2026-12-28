@@ -9,6 +9,6 @@ do {
     app.delegate = delegate
     withExtendedLifetime(delegate) { app.run() } // NSApplication ne retient pas son délégué
 } catch {
-    NSLog("Otterwise Live : %@", "\(error)")
+    NSLog("OtterScreen : %@", "\(error)")
     exit(1)
 }

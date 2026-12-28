@@ -1,5 +1,5 @@
 import CoreLocation
-import OtterwiseCore
+import OtterScreenCore
 
 /// Suit le soleil à partir d'une position approximative, gardée uniquement en mémoire.
 final class SunTracker: NSObject, CLLocationManagerDelegate {

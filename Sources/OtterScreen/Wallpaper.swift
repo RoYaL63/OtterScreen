@@ -1,5 +1,5 @@
 import Cocoa
-import OtterwiseCore
+import OtterScreenCore
 
 final class WallpaperWindow: NSWindow {
     private(set) var day: ClipLayer!

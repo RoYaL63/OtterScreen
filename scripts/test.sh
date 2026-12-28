@@ -11,4 +11,4 @@ if [ -f "$plugin" ]; then
 else
   swift test
 fi
-build/OtterwiseLive.app/Contents/MacOS/OtterwiseLive --self-test "$@"
+build/OtterScreen.app/Contents/MacOS/OtterScreen --self-test "$@"

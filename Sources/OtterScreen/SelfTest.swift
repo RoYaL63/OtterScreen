@@ -1,9 +1,9 @@
 import AVFoundation
 import Cocoa
-import OtterwiseCore
+import OtterScreenCore
 
 /// Vérifie le vrai bundle (médias, lecture, pause) sans rien afficher ni toucher aux préférences.
-/// Lancement : OtterwiseLive --self-test [identifiants de décors]
+/// Lancement : OtterScreen --self-test [identifiants de décors]
 enum SelfTest {
     private struct Failure: Error { let message: String }
 
@@ -12,6 +12,7 @@ enum SelfTest {
             let scenes = try SceneFiles.catalog().scenes
             for id in ids { try expect(scenes.contains { $0.id == id }, "décor inconnu : \(id)") }
             try checkMenu(scenes)
+            try checkLoginItem()
             for scene in scenes where ids.isEmpty || ids.contains(scene.id) { try check(scene) }
             print("PASS")
             return 0
@@ -43,6 +44,21 @@ enum SelfTest {
             menu.mark(scene: scenes[0], mode: mode)
             try expect(menu.modeItems.filter { $0.state == .on }.map(\.tag) == [mode.rawValue], "coche du mode \(mode)")
         }
+    }
+
+    private static func checkLoginItem() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let item = LoginItem(directory: folder)
+        try item.replaceLegacy()
+        try expect(!item.isEnabled, "ouverture à la connexion activée sans demande")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let old = folder.appendingPathComponent("\(Legacy.identifier).plist")
+        try Data().write(to: old)
+        try item.replaceLegacy()
+        try expect(item.isEnabled && !FileManager.default.fileExists(atPath: old.path), "reprise de l'ouverture à la connexion")
+        try item.toggle()
+        try expect(!item.isEnabled, "désactivation de l'ouverture à la connexion")
     }
 
     private static func check(_ scene: SceneInfo) throws {

@@ -1,11 +1,11 @@
-# Otterwise Live
+# OtterScreen
 
 Fond d'écran animé pour macOS, avec quatre décors qui suivent le jour et la nuit. L'app vit dans la barre des menus.
 
 ## Commandes
 
 ```bash
-sh scripts/build.sh     # compile et signe build/OtterwiseLive.app
+sh scripts/build.sh     # compile et signe build/OtterScreen.app
 sh scripts/test.sh      # tests unitaires + vérification du bundle
 sh scripts/install.sh   # remplace l'app installée, avec retour arrière
 ```
@@ -16,9 +16,9 @@ Il faut macOS 14 ou plus et les outils en ligne de commande d'Apple. Xcode n'est
 
 | Dossier | Contenu |
 |---|---|
-| `Sources/OtterwiseCore` | Logique sans interface : soleil, modes, couverture des écrans, fréquence de localisation |
-| `Sources/OtterwiseLive` | L'app : lecture vidéo, fenêtres, menu, localisation |
-| `Tests` | Tests de `OtterwiseCore` |
+| `Sources/OtterScreenCore` | Logique sans interface : soleil, modes, couverture des écrans, fréquence de localisation |
+| `Sources/OtterScreen` | L'app : lecture vidéo, fenêtres, menu, localisation |
+| `Tests` | Tests de `OtterScreenCore` |
 | `Art` | Sources des rendus |
 | `Media` | Vidéos et images, un dossier par décor, **hors de git** |
 | `scenes.json` | Liste des décors, dans l'ordre du menu |

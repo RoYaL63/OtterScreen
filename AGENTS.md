@@ -1,4 +1,4 @@
-# Otterwise Live : guide pour les agents
+# OtterScreen : guide pour les agents
 
 ## Qui fait quoi
 

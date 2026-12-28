@@ -1,5 +1,5 @@
 import Cocoa
-import OtterwiseCore
+import OtterScreenCore
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let prefs = UserDefaults.standard
@@ -14,7 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var sessionInactive = false
     private var lastReport = ""
     private let reportURL = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Caches/local.otterwise.live.txt")
+        .appendingPathComponent("Library/Caches/com.otterwise.otterscreen.txt")
 
     init(catalog: SceneCatalog) {
         self.catalog = catalog
@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
+        Legacy.importOnce()
         prefs.register(defaults: ["Solar": true, Schedule.dawn.rawValue: 7.0, Schedule.dusk.rawValue: 19.0])
         scene = catalog.scene(savedID: prefs.string(forKey: "Wallpaper"), legacyIndex: prefs.integer(forKey: "WallpaperIndex"))
         mode = DisplayMode(rawValue: prefs.integer(forKey: "WallpaperMode")) ?? .adaptive
@@ -47,10 +48,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func setUpMenu() {
-        statusItem.button?.image = NSImage(systemSymbolName: "water.waves", accessibilityDescription: "Otterwise Live")
+        statusItem.button?.image = NSImage(systemSymbolName: "water.waves", accessibilityDescription: "OtterScreen")
         statusItem.menu = statusMenu.menu
         statusMenu.mark(scene: scene, mode: mode)
-        statusMenu.markLogin(LoginItem.isEnabled)
+        statusMenu.markLogin(LoginItem().isEnabled)
         for schedule in Schedule.allCases { statusMenu.markSchedule(schedule, hour: prefs.double(forKey: schedule.rawValue)) }
 
         statusMenu.onScene = { [weak self] in self?.select($0) }
@@ -71,8 +72,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.refresh()
         }
         statusMenu.onToggleLogin = { [weak self] in
-            do { try LoginItem.toggle() } catch { NSAlert(error: error).runModal() }
-            self?.statusMenu.markLogin(LoginItem.isEnabled)
+            do { try LoginItem().toggle() } catch { NSAlert(error: error).runModal() }
+            self?.statusMenu.markLogin(LoginItem().isEnabled)
         }
     }
 
