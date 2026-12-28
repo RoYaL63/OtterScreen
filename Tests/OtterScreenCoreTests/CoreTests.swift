@@ -116,3 +116,54 @@ func solarDayInParis(month: Int, day: Int, hours: Double) {
     #expect(imported["WallpaperIndex"] as? Int == 2)
     #expect(settingsToImport(from: [:], current: [:]).isEmpty)
 }
+
+// MARK: Décors publiés
+
+private func publishedCatalog(_ scenes: String) -> Data {
+    Data("{\"scenes\":[\(scenes)]}".utf8)
+}
+
+private func publishedScene(id: String = "river", archive: String = "river.zip", revision: String = "abc123") -> String {
+    let sha = String(repeating: "a", count: 64)
+    return "{\"id\":\"\(id)\",\"title\":\"Rivière\",\"revision\":\"\(revision)\",\"archive\":\"\(archive)\",\"sha256\":\"\(sha)\",\"bytes\":10,\"thumbnail\":\"\(id).png\"}"
+}
+
+@Test func publishedCatalogReadsScenes() throws {
+    let catalog = try PublishedCatalog(json: publishedCatalog(publishedScene() + "," + publishedScene(id: "refuge", archive: "refuge.zip")))
+    #expect(catalog.scenes.map(\.id) == ["river", "refuge"])
+    #expect(catalog.scenes[0].info == SceneInfo(id: "river", title: "Rivière"))
+}
+
+// Le catalogue vient du réseau : ses noms deviennent des chemins.
+@Test(arguments: ["../river.zip", "a/b.zip", ".hidden", "", "river zip"])
+func publishedCatalogRefusesUnsafeNames(archive: String) {
+    #expect(throws: SceneCatalog.Invalid.self) { try PublishedCatalog(json: publishedCatalog(publishedScene(archive: archive))) }
+}
+
+@Test func publishedCatalogRefusesDuplicatesAndEmpty() {
+    #expect(throws: SceneCatalog.Invalid.self) { try PublishedCatalog(json: publishedCatalog(publishedScene() + "," + publishedScene())) }
+    #expect(throws: SceneCatalog.Invalid.self) { try PublishedCatalog(json: publishedCatalog("")) }
+    #expect(throws: SceneCatalog.Invalid.self) { try PublishedCatalog(json: publishedCatalog(publishedScene(revision: ""))) }
+}
+
+@Test func availabilityFollowsInstalledRevision() throws {
+    let scene = try PublishedCatalog(json: publishedCatalog(publishedScene(revision: "v2"))).scenes[0]
+    #expect(availability(of: scene, installedRevision: nil) == .notInstalled)
+    #expect(availability(of: scene, installedRevision: "v2") == .upToDate)
+    #expect(availability(of: scene, installedRevision: "v1") == .updateAvailable)
+}
+
+// MARK: Un seul moteur à la fois
+
+@Test func latestEngineWins() {
+    // Le moteur déjà en marche cède au nouveau, pas l'inverse.
+    #expect(engineYields(myStart: 100, myPID: 10, otherStart: 200, otherPID: 20))
+    #expect(!engineYields(myStart: 200, myPID: 20, otherStart: 100, otherPID: 10))
+}
+
+@Test func simultaneousEnginesAgree() {
+    // Même instant : un seul des deux cède, quel que soit celui qui tranche.
+    let first = engineYields(myStart: 100, myPID: 10, otherStart: 100, otherPID: 20)
+    let second = engineYields(myStart: 100, myPID: 20, otherStart: 100, otherPID: 10)
+    #expect(first && !second)
+}

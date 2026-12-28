@@ -37,6 +37,8 @@ Aucun code Swift n'est à écrire. L'ordre du menu est celui de `scenes.json`. L
 
 `sh scripts/install.sh` ferme et remplace l'app de l'utilisateur : seulement s'il le demande.
 
+`python3 scripts/publish.py --upload` envoie les décors aux apps qui les téléchargent (OtterIsland) : seulement s'il le demande aussi. Sans `--upload`, la commande ne publie rien et sert à vérifier.
+
 ## Présenter le décor sur la page
 
 La page n'affiche un décor que s'il est déclaré dans `site/scenes.json`. À faire pour un nouveau décor, et à revoir quand une animation change de moment :
