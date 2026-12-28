@@ -46,6 +46,16 @@ La page n'affiche un décor que s'il est déclaré dans `site/scenes.json`. À f
 3. Ajouter les textes dans **tous** les fichiers de `site/lang/` : `<id>`, `<id>_always` et une clé par nouveau moment.
 4. `python3 site/build.py` signale tout ce qui manque.
 
+## Décor proposé par un créateur
+
+Les propositions arrivent par le formulaire « Proposer un décor ». Les règles annoncées aux créateurs sont dans `docs/creer-un-decor.md` et `docs/create-a-scene.md` : les deux fichiers et le tableau ci-dessous doivent dire la même chose.
+
+1. Télécharger les deux vidéos dans `build/proposition/`, jamais dans `Media/`.
+2. `python3 scripts/scene.py test jour.mp4 nuit.mp4`, puis regarder chaque film en boucle, à 24 et à 12 images par seconde.
+3. Vérifier les conditions du guide : droits, contenu, cadrage, première image.
+4. Répondre dans la proposition. L'accord final revient à l'utilisateur.
+5. Une fois accepté : `scene.py add`, puis « Présenter le décor sur la page », en ajoutant `"author"` et `"link"` au décor dans `site/scenes.json` pour citer le créateur.
+
 ## Contraintes des vidéos
 
 Le script refuse une vidéo qui ne les respecte pas. Ne pas modifier les seuils pour faire passer un rendu.

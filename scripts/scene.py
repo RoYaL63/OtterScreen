@@ -6,6 +6,9 @@
       la miniature, puis ajoute le décor (ou le remplace si l'id existe déjà).
   python3 scripts/scene.py check
       Vérifie que scenes.json, Media/ et MEDIA.sha256 concordent.
+  python3 scripts/scene.py test <jour.mp4> <nuit.mp4>
+      Contrôle deux vidéos sans rien ajouter, pour préparer une proposition de
+      décor. Ce fichier et ffmpeg suffisent : pas besoin du reste du dépôt.
 """
 import hashlib
 import json
@@ -96,12 +99,8 @@ def make_phase(source, phase, out):
            "-crf", 16, "-pix_fmt", "yuv420p", "-movflags", "+faststart", out / f"{phase}-eco.mp4")
 
 
-def add(scene_id, title, day, night):
-    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", scene_id):
-        raise Problem("id : minuscules sans accent, chiffres et tirets seulement")
-    if not title.strip():
-        raise Problem("le titre est vide")
-    sources = {"day": Path(day), "night": Path(night)}
+def review(sources, tmp):
+    """Contrôle les deux vidéos d'un décor et renvoie la liste des refus."""
     infos, problems = {}, []
     for phase, path in sources.items():
         infos[phase], found = master_problems(path)
@@ -110,17 +109,35 @@ def add(scene_id, title, day, night):
         problems.append("jour et nuit n'ont pas la même taille")
     if abs(infos["day"]["seconds"] - infos["night"]["seconds"]) > 0.05:
         problems.append("jour et nuit n'ont pas la même durée")
+    for phase, path in sources.items():
+        work = tmp / f"seam-{phase}"
+        work.mkdir()
+        score = loop_similarity(path, work)
+        v = infos[phase]
+        print(f"{phase} : {v['size'][0]}×{v['size'][1]}, {v['seconds']:.0f} s, {v['mbps']:.1f} Mbit/s, raccord de boucle {score:.3f}")
+        if score < MIN_LOOP_SSIM:
+            problems.append(f"{path.name} : la boucle saute (raccord {score:.3f}, minimum {MIN_LOOP_SSIM})")
+    return problems
 
+
+def test(day, night):
+    with tempfile.TemporaryDirectory() as folder:
+        problems = review({"day": Path(day), "night": Path(night)}, Path(folder))
+    if problems:
+        raise Problem("à corriger avant de proposer le décor\n  - " + "\n  - ".join(problems))
+    print("Vidéos conformes : le décor peut être proposé.")
+
+
+def add(scene_id, title, day, night):
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", scene_id):
+        raise Problem("id : minuscules sans accent, chiffres et tirets seulement")
+    if not title.strip():
+        raise Problem("le titre est vide")
+    sources = {"day": Path(day), "night": Path(night)}
     MEDIA.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=MEDIA, prefix=".ajout-") as folder:
         tmp = Path(folder)
-        for phase, path in sources.items():
-            work = tmp / f"seam-{phase}"
-            work.mkdir()
-            score = loop_similarity(path, work)
-            print(f"{phase} : {infos[phase]['mbps']:.1f} Mbit/s, raccord de boucle {score:.3f}")
-            if score < MIN_LOOP_SSIM:
-                problems.append(f"{path.name} : la boucle saute (raccord {score:.3f}, minimum {MIN_LOOP_SSIM})")
+        problems = review(sources, tmp)
         if problems:
             raise Problem("décor refusé, rien n'a été modifié\n  - " + "\n  - ".join(problems))
 
@@ -193,6 +210,8 @@ if __name__ == "__main__":
             add(*sys.argv[2:])
         elif sys.argv[1:] == ["check"]:
             check()
+        elif len(sys.argv) == 4 and sys.argv[1] == "test":
+            test(*sys.argv[2:])
         else:
             sys.exit(__doc__)
     except Problem as error:

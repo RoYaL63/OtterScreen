@@ -37,6 +37,14 @@ python3 scripts/scene.py add volcan "Volcan endormi" jour.mp4 nuit.mp4
 
 Il faut `ffmpeg`. Les contraintes et la marche à suivre sont dans [AGENTS.md](AGENTS.md).
 
+Tout le monde peut proposer un décor : le guide des créateurs est dans [docs/creer-un-decor.md](docs/creer-un-decor.md) ([English](docs/create-a-scene.md)). Il donne les règles, les conditions et la façon de vérifier ses vidéos sans cloner le dépôt :
+
+```bash
+python3 scripts/scene.py test jour.mp4 nuit.mp4
+```
+
+Les propositions arrivent par le formulaire « Proposer un décor » des tickets GitHub.
+
 `Media/` (environ 240 Mo) n'est pas versionné : un clone seul ne suffit donc pas pour compiler l'app. `MEDIA.sha256` décrit les fichiers attendus et `python3 scripts/scene.py check` les vérifie.
 
 ## Énergie
@@ -44,6 +52,12 @@ Il faut `ffmpeg`. Les contraintes et la marche à suivre sont dans [AGENTS.md](A
 - La vidéo est en pause quand aucun écran ne laisse voir le bureau, en veille et en mode économie d'énergie. Elle reprend au même endroit.
 - Une vidéo n'est décodée qu'une fois, quel que soit le nombre d'écrans.
 - Seule l'ambiance visible (jour ou nuit) est chargée, sauf pendant les fondus.
+
+Mesuré le 28 décembre 2026 sur un MacBook Air M5 avec un second écran, pour tout le Mac : 6,0 W avec une image fixe, 6,4 W avec l'animation à 12 images par seconde (batterie) et 6,7 W à 24 images par seconde (secteur). Ces chiffres sont affichés sur la page depuis `site/power.json`. Pour les refaire après un changement de lecture ou de format :
+
+```bash
+sh scripts/power.sh     # 8 minutes, sans toucher au Mac
+```
 
 ## Page de présentation
 

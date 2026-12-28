@@ -21,6 +21,7 @@ DOWNLOAD_MB = 243  # taille du .dmg, à mettre à jour avec scripts/dmg.sh
 LANGS = {"en": "en", "fr": "fr", "es": "es", "pt": "pt-BR", "de": "de", "it": "it",
          "nl": "nl", "ja": "ja", "zh": "zh-Hans", "ar": "ar"}
 RTL = {"ar"}
+COMMA = {"fr", "es", "pt", "de", "it", "nl"}  # langues qui écrivent 0,4 et non 0.4
 
 # Liens d'ambassadeur et de parrainage : (nom, adresse, clé du texte).
 LINKS = [
@@ -49,7 +50,7 @@ def typography(code, text):
     """Espaces insécables : ponctuation française, et nombres avec leur unité."""
     if code == "fr":
         text = re.sub(r" (?=[:;?!»%])|(?<=«) ", "\u00a0", text)
-    return re.sub(r"(?<=\d) (?=(?:h|%|MB|Mo|Uhr|uur)\b|%)", "\u00a0", text)
+    return re.sub(r"(?<=\d) (?=(?:h|%|MB|Mo|W|Mbit|Uhr|uur)\b|%)", "\u00a0", text)
 
 
 def load():
@@ -76,6 +77,16 @@ def load():
     return scenes, texts
 
 
+def credit(scene, t):
+    """Auteur d'un décor proposé par un créateur : "author" et "link" dans site/scenes.json."""
+    if "author" not in scene:
+        return ""
+    name = esc(scene["author"])
+    if scene.get("link"):
+        name = f'<a href="{esc(scene["link"])}" rel="noopener">{name}</a>'
+    return " · " + esc(t["by"]).format(name=name)
+
+
 def blocks(code, t, scenes, up):
     icon = {"day": '<svg class="i"><use href="#sun"/></svg>', "night": '<svg class="i"><use href="#moon"/></svg>'}
     icon["both"] = icon["day"] + icon["night"]
@@ -94,7 +105,7 @@ def blocks(code, t, scenes, up):
         details.append(
             f'<article class="scene" id="{id}"><div class="split"><img src="{up}media/{id}-day.jpg" alt="" width="1280" height="534" loading="lazy">'
             f'<img src="{up}media/{id}-night.jpg" alt="" width="1280" height="534" loading="lazy"></div>'
-            f'<div><h3>{esc(t[id])}</h3><p class="soft">{esc(t["loop"].format(n=scene["loop"]))}</p>'
+            f'<div><h3>{esc(t[id])}</h3><p class="soft">{esc(t["loop"].format(n=scene["loop"]))}{credit(scene, t)}</p>'
             f'<p><strong>{esc(t["always"])}.</strong> {esc(t[id + "_always"])}</p></div>'
             f'<ul class="cues">{rows}</ul></article>')
     modes = "".join(
@@ -113,7 +124,22 @@ def blocks(code, t, scenes, up):
     links = "".join(
         f'<li><a href="{esc(url)}" rel="sponsored noopener">{esc(name or t["community"])}</a><span>{esc(t[key])}</span></li>'
         for name, url, key in LINKS)
-    return {"PICKER": "".join(picker), "SCENES": "".join(details), "MODES": modes, "POWER": power,
+    # Consommation : la partie grise est le Mac lui-même, la partie ambre ce que l'animation ajoute.
+    power_data = json.loads((HERE / "power.json").read_text())
+    still, top = power_data["still"], power_data["full"]
+    if (power_data["eco"] - still) / power_data["battery_wh"] >= 0.01:
+        sys.exit("power.json : l'animation dépasse 1 % de batterie par heure, les textes energy_p1 sont à revoir")
+    def w(x):
+        text = f"{x:.1f}".replace(".", "," if code in COMMA else ".")
+        return esc(t["watts"].format(x=text)).replace(" ", "\u00a0")
+    bars = "".join(
+        f'<li><span><strong>{esc(t[name])}</strong><small>{esc(t[sub])}</small></span>'
+        f'<span class="val"><strong>{w(power_data[key])}</strong>' + (f'<small>+{w(power_data[key] - still)}</small>' if key != "still" else "")
+        + f'</span><span class="bar"><i style="width:{still / top:.1%}"></i><i class="extra" style="width:{(power_data[key] - still) / top:.1%}"></i></span></li>'
+        for key, name, sub in (("still", "e_still", "e_still_s"), ("eco", "e_eco", "e_eco_s"), ("full", "e_full", "p1v")))
+    energy = {"BARS": bars, "energy_p1": esc(t["energy_p1"]).format(eco=w(power_data["eco"] - still)),
+              "energy_method": esc(t["energy_method"]).format(n=power_data["rounds"])}
+    return energy | {"PICKER": "".join(picker), "SCENES": "".join(details), "MODES": modes, "POWER": power,
             "INSTALL": install, "FAQ": faq, "LINKS": links}
 
 
@@ -139,7 +165,7 @@ def build():
         values |= blocks(code, t, scenes, up)
         values |= {
             "LANG": tag, "DIR": "rtl" if code in RTL else "ltr", "UP": up, "URL": url(code), "BASE": BASE, "REPO": REPO,
-            "ISLAND": ISLAND, "VERSION": version, "ALTERNATES": alternates, "FIRST": next(iter(scenes)),
+            "ISLAND": ISLAND, "GUIDE": f"{REPO}/blob/main/docs/" + ("creer-un-decor.md" if code == "fr" else "create-a-scene.md"), "VERSION": version, "ALTERNATES": alternates, "FIRST": next(iter(scenes)),
             "LANGS": "".join(
                 f'<li><a href="{up}{"" if c == "en" else c + "/"}{"" if up or c != "en" else "./"}" lang="{g}" hreflang="{g}" data-lang="{c}"'
                 f'{" aria-current=true" if c == code else ""}>{esc(texts[c]["name"])}</a></li>' for c, g in LANGS.items()),

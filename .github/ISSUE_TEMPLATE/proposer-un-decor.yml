@@ -1,0 +1,79 @@
+name: Proposer un décor / Propose a scene
+description: Deux vidéos, jour et nuit, pour le catalogue d'OtterScreen. Two videos, day and night, for the OtterScreen catalogue.
+title: "Décor : "
+labels: ["décor"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci ! Lis d'abord le guide : [Créer un décor](https://github.com/RoYaL63/OtterScreen/blob/main/docs/creer-un-decor.md).
+        Thank you! Please read the guide first: [Create a scene](https://github.com/RoYaL63/OtterScreen/blob/main/docs/create-a-scene.md).
+  - type: input
+    id: title
+    attributes:
+      label: Titre du décor / Scene title
+      placeholder: Volcan endormi
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Ce qu'on y voit / What it shows
+      description: L'endroit, l'ambiance du jour et celle de la nuit. The place, its mood by day and by night.
+    validations:
+      required: true
+  - type: input
+    id: day
+    attributes:
+      label: Lien vers la vidéo de jour / Link to the day video
+    validations:
+      required: true
+  - type: input
+    id: night
+    attributes:
+      label: Lien vers la vidéo de nuit / Link to the night video
+    validations:
+      required: true
+  - type: textarea
+    id: events
+    attributes:
+      label: Événements et temps / Events and times
+      description: Un par ligne, avec le début et la fin dans la boucle. One per line, with start and end in the loop.
+      placeholder: |
+        0:04–0:08  jour : une carpe affleure
+        0:12–0:13  nuit : une étoile filante
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Résultat du contrôle / Check result
+      description: "Colle ce qu'affiche `python3 scene.py test jour.mp4 nuit.mp4`. Paste the output of that command."
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Nom à créditer et lien / Name to credit, and link
+      placeholder: Camille Durand, https://exemple.fr
+    validations:
+      required: true
+  - type: textarea
+    id: tools
+    attributes:
+      label: Outils et éléments utilisés / Tools and assets used
+      description: Logiciels, outils d'IA, éléments achetés. Software, AI tools, purchased assets.
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Conditions
+      options:
+        - label: C'est mon travail, ou j'ai le droit de le partager. / This is my work, or I have the right to share it.
+          required: true
+        - label: Il ne contient ni marque, ni personnage protégé, ni personne réelle reconnaissable. / It contains no brand, protected character or recognisable real person.
+          required: true
+        - label: J'autorise OtterScreen à le distribuer gratuitement avec mon nom, selon les conditions du guide. / I allow OtterScreen to distribute it free of charge with my name, under the guide's conditions.
+          required: true

@@ -121,6 +121,20 @@ th, td { text-align: start; vertical-align: top; padding: 11px 16px 11px 0; bord
 [dir="rtl"] :is(th, td) { padding: 11px 0 11px 16px; }
 td[dir="ltr"] { text-align: start; }
 [dir="rtl"] td[dir="ltr"] { text-align: right; }
+.create { display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px 64px; align-items: start; }
+.rules { list-style: none; margin: 0; padding: 0; font-weight: 600; line-height: 1.4; }
+.rules li { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.rules li:first-child { padding-top: 6px; }
+.energy { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px 64px; padding-top: 64px; border-top: 1px solid var(--line); scroll-margin-top: 20px; }
+.bars { list-style: none; margin: 6px 0 18px; padding: 0; display: grid; gap: 22px; }
+.bars li { display: grid; grid-template-columns: 1fr auto; gap: 8px 20px; align-items: end; line-height: 1.35; }
+.bars small { display: block; font-size: 16px; color: var(--soft); }
+.bars .val { text-align: end; white-space: nowrap; }
+.bar { grid-column: 1 / -1; display: flex; gap: 2px; height: 14px; }
+.bar i, .key i { border-radius: 4px; background: var(--soft); }
+.bar .extra, .key .extra { background: var(--lantern); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 16px; }
+.key i { display: inline-block; width: 12px; height: 12px; margin-inline-end: 8px; }
 thead th { color: var(--soft); font-weight: 500; font-size: 15px; }
 tbody th { font-weight: 700; }
 
@@ -151,12 +165,13 @@ footer a { margin-inline-end: 18px; }
 footer p { margin: 0; }
 
 @media (max-width: 960px) {
-  .hero, .controls, .scene, .sun, .tables, .steps, .faq, .island .wrap { grid-template-columns: 1fr; }
+  .hero, .controls, .scene, .sun, .tables, .energy, .create, .steps, .faq, .island .wrap { grid-template-columns: 1fr; }
   .hero { gap: 18px; padding-top: 18px; }
   .part { padding-block: 60px; }
   .scene > .split { grid-row: auto; }
   .links { columns: 1; }
   .tables { gap: 56px; }
+  .energy { padding-top: 56px; }
 }
 @media (max-width: 720px) {
   body { font-size: 17px; }

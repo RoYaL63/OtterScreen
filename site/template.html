@@ -32,6 +32,7 @@
       <a href="#scenes">{{nav_scenes}}</a>
       <a href="#sun-section">{{nav_sun}}</a>
       <a href="#install">{{nav_install}}</a>
+      <a href="#create">{{nav_create}}</a>
       <a href="#links">{{nav_links}}</a>
     </nav>
     <details class="langs">
@@ -107,6 +108,18 @@
         <p>{{power_note}}</p>
         <table><tbody>{{POWER}}</tbody></table>
       </div>
+      <div class="energy" id="battery">
+        <div>
+          <h2>{{energy_h}}</h2>
+          <p>{{energy_p1}}</p>
+          <p>{{energy_p2}}</p>
+        </div>
+        <figure>
+          <ul class="bars">{{BARS}}</ul>
+          <p class="key soft"><span><i></i>{{e_mac}}</span><span><i class="extra"></i>{{e_anim}}</span></p>
+          <figcaption class="soft">{{energy_method}}</figcaption>
+        </figure>
+      </div>
     </section>
 
     <section class="band" id="install">
@@ -119,6 +132,18 @@
     <section class="wrap part faq">
       <h2>{{faq_h}}</h2>
       <div>{{FAQ}}</div>
+    </section>
+
+    <section class="band" id="create">
+      <div class="wrap part create">
+        <div>
+          <h2>{{create_h}}</h2>
+          <p>{{create_p}}</p>
+          <p class="actions"><a class="btn" href="{{GUIDE}}">{{create_guide}}</a> <a href="{{REPO}}/issues/new?template=proposer-un-decor.yml">{{create_propose}}</a></p>
+          <p class="soft">{{create_note}}</p>
+        </div>
+        <ul class="rules"><li>{{c1}}</li><li>{{c2}}</li><li>{{c3}}</li><li>{{c4}}</li></ul>
+      </div>
     </section>
 
     <section class="island">
