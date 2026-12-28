@@ -1,0 +1,43 @@
+{
+  "river": {
+    "loop": 40,
+    "cues": [
+      {"when": "day", "text": "koi", "from": 4, "to": 8, "at": [48, 65], "zoom": 2.6},
+      {"when": "night", "text": "star", "from": 1, "to": 4, "at": [53, 8], "zoom": 2.6},
+      {"when": "night", "text": "koi_pair", "from": 4, "to": 8, "at": [44, 63], "zoom": 2.6},
+      {"when": "night", "text": "shooting", "from": 11.7, "to": 13, "at": [53, 10], "zoom": 2},
+      {"when": "night", "text": "star", "from": 25, "to": 29, "at": [53, 8], "zoom": 2.6}
+    ]
+  },
+  "refuge": {
+    "loop": 60,
+    "cues": [
+      {"when": "day", "text": "birds", "from": 1, "to": 16, "at": [62, 20], "zoom": 1.7},
+      {"when": "night", "text": "aurora", "from": 1, "to": 16, "at": [66, 20], "zoom": 1.5},
+      {"when": "both", "text": "snow", "from": 17, "to": 34, "at": [27, 35], "zoom": 1.7},
+      {"when": "both", "text": "slide", "from": 26, "to": 28, "at": [8, 26], "zoom": 2.6},
+      {"when": "day", "text": "sparkle", "from": 42, "to": 53, "at": [64, 63], "zoom": 2},
+      {"when": "night", "text": "shooting", "from": 45, "to": 47, "at": [67, 14], "zoom": 2}
+    ]
+  },
+  "library": {
+    "loop": 60,
+    "cues": [
+      {"when": "both", "text": "butterfly_in", "from": 2, "to": 7, "at": [58, 27], "zoom": 1.6},
+      {"when": "both", "text": "butterfly_shelf", "from": 7, "to": 25, "at": [39, 19], "zoom": 2.8},
+      {"when": "both", "text": "butterfly_book", "from": 25, "to": 28, "at": [38, 33], "zoom": 2},
+      {"when": "both", "text": "dust", "from": 28, "to": 31, "at": [36, 43], "zoom": 2.8},
+      {"when": "both", "text": "butterfly_out", "from": 46, "to": 53, "at": [58, 27], "zoom": 1.6}
+    ]
+  },
+  "rooftop": {
+    "loop": 60,
+    "cues": [
+      {"when": "both", "text": "bird_in", "from": 3, "to": 7, "at": [74, 34], "zoom": 1.6},
+      {"when": "both", "text": "bird_rail", "from": 7, "to": 46, "at": [57, 50], "zoom": 2.8},
+      {"when": "both", "text": "lightning", "from": 26, "to": 27, "at": [56, 18], "zoom": 1.8},
+      {"when": "both", "text": "neon", "from": 27, "to": 38, "at": [67, 40], "zoom": 1.6},
+      {"when": "both", "text": "bird_out", "from": 46, "to": 50, "at": [48, 27], "zoom": 1.8}
+    ]
+  }
+}

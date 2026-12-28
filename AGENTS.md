@@ -9,6 +9,7 @@
 |---|---|
 | `Art/` (sources des rendus) | `Sources/`, `Tests/`, `Package.swift` |
 | `Media/` et `scenes.json`, via `scripts/scene.py` | `scripts/`, `Support/`, ce fichier |
+| Dans `site/` : `scenes.json`, `media/`, et les textes des décors dans `lang/` | Le reste de `site/` |
 
 Si une idée visuelle demande de changer l'app (nouveau mode, effet interactif, autre moment de la journée), ne pas contourner : décrire le besoin à l'utilisateur, qui le transmettra à Claude.
 
@@ -35,6 +36,15 @@ L'ancien dossier `../work` est une archive. Ne plus y fabriquer ni y installer l
 Aucun code Swift n'est à écrire. L'ordre du menu est celui de `scenes.json`. L'`id` est enregistré dans les préférences : ne jamais renommer un `id` existant.
 
 `sh scripts/install.sh` ferme et remplace l'app de l'utilisateur : seulement s'il le demande.
+
+## Présenter le décor sur la page
+
+La page n'affiche un décor que s'il est déclaré dans `site/scenes.json`. À faire pour un nouveau décor, et à revoir quand une animation change de moment :
+
+1. `sh scripts/site-media.sh <id>` fabrique ses vidéos légères.
+2. Dans `site/scenes.json`, indiquer la durée de la boucle et chaque moment : jour, nuit ou les deux, début et fin en secondes, endroit du zoom en pourcentage de l'image. Relever les temps sur la vidéo finale.
+3. Ajouter les textes dans **tous** les fichiers de `site/lang/` : `<id>`, `<id>_always` et une clé par nouveau moment.
+4. `python3 site/build.py` signale tout ce qui manque.
 
 ## Contraintes des vidéos
 
