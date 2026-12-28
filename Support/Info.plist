@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleExecutable</key>
+	<string>OtterwiseLive</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.otterwise.live</string>
+	<key>CFBundleName</key>
+	<string>Otterwise Live</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>6</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSLocationUsageDescription</key>
+	<string>Otterwise Live utilise une position approximative pour calculer sur ce Mac les heures du lever et du coucher du soleil. Les coordonnées ne sont pas enregistrées par l’application.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Otterwise Live utilise une position approximative pour calculer sur ce Mac les heures du lever et du coucher du soleil. Les coordonnées ne sont pas enregistrées par l’application.</string>
+</dict>
+</plist>

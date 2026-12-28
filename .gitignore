@@ -1,0 +1,6 @@
+.build/
+build/
+.DS_Store
+# Les vidéos et images (environ 230 Mo) restent hors de git.
+# MEDIA.sha256 permet de vérifier que Media/ correspond à ce commit.
+Media/
