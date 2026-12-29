@@ -75,17 +75,15 @@ void swarm(int x,int y,int w,int h){
  double k=pow(.5+.5*cos(a+T*(2+j%3)+motion::wind(sec/40,j+41)),4);
  glow(b,c,1.6,1.6,171*k,1,1,.46);glow(b,c,7,7,31*k,1,.84,.29);
  }}
-void steam(int x,int y){
- for(int j=1;j<85;j++){
- double p=j/85.;
- double curl=motion::wind(sec/40-.064*p,11,23);
- glow(x-20*p+9*p*sin(10*p-4*T)+17*p*curl,y-j,2+6*p,1.1,(11+4*curl)*s(p/.2)*s((1-p)/.7),1,.95,.89);
- }}
+#include "paint.h"
+void prepare();
 void animate();
 int main(int argc,char** argv){
  scene=atoi(argv[2]);night=string(argv[3])=="Night";
  auto fp=fopen(argv[1],"rb");if(!fp||fread(src,1,sizeof src,fp)!=sizeof src)return 1;
- memcpy(out,src,sizeof src);still();memcpy(src,out,sizeof src);
- for(int i=0;i<960;i++){
+ memcpy(out,src,sizeof src);still();prepare();memcpy(src,out,sizeof src);
+ // Render one sample by frame number when checking an event.
+ int begin=argc>4?atoi(argv[4]):0;
+ for(int i=begin;i<(argc>4?begin+1:1920);i++){
  sec=i/24.;T=tau*i/480;gen.seed(2027);memcpy(out,src,sizeof src);animate();fwrite(out,1,sizeof out,stdout);
  }}

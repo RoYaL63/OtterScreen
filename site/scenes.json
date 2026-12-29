@@ -41,30 +41,36 @@
     ]
   },
   "sanctuary": {
-    "loop": 40,
+    "loop": 80,
     "cues": [
-      {"when": "night", "text": "shooting", "from": 11, "to": 12.8, "at": [51, 14], "zoom": 1.8},
-      {"when": "both", "text": "ripple", "from": 26, "to": 29, "at": [47, 70], "zoom": 1.9}
+      {"when": "night", "text": "shooting", "from": 11, "to": 12.8, "at": [49, 14], "zoom": 1.8},
+      {"when": "both", "text": "plume", "from": 16, "to": 33, "at": [65, 10], "zoom": 2.4},
+      {"when": "both", "text": "ripple", "from": 26, "to": 29, "at": [47, 70], "zoom": 2},
+      {"when": "both", "text": "leviathan", "from": 44, "to": 68, "at": [42, 55], "zoom": 1.8}
     ]
   },
   "space": {
-    "loop": 40,
+    "loop": 80,
     "cues": [
-      {"when": "both", "text": "shooting", "from": 11, "to": 12.8, "at": [51, 28], "zoom": 1.8},
-      {"when": "both", "text": "satellite", "from": 25, "to": 34, "at": [57, 29], "zoom": 1.9}
+      {"when": "both", "text": "shooting", "from": 11, "to": 12.8, "at": [52, 29], "zoom": 2},
+      {"when": "both", "text": "satellite", "from": 25, "to": 34, "at": [57, 29], "zoom": 1.8},
+      {"when": "both", "text": "impact", "from": 50.6, "to": 61, "at": [51, 29], "zoom": 2.2}
     ]
   },
   "coast": {
-    "loop": 40,
+    "loop": 80,
     "cues": [
       {"when": "night", "text": "shooting", "from": 11, "to": 12.8, "at": [51, 14], "zoom": 1.8},
-      {"when": "both", "text": "seabirds", "from": 23, "to": 36, "at": [55, 23], "zoom": 1.9}
+      {"when": "both", "text": "seabirds", "from": 23, "to": 36, "at": [55, 23], "zoom": 1.8},
+      {"when": "both", "text": "whale", "from": 52, "to": 68, "at": [48, 57], "zoom": 2.5}
     ]
   },
   "desert": {
-    "loop": 40,
+    "loop": 80,
     "cues": [
-      {"when": "both", "text": "sand", "from": 23, "to": 32, "at": [39, 55], "zoom": 1.9}
+      {"when": "night", "text": "shooting", "from": 11, "to": 12.8, "at": [33, 10], "zoom": 1.8},
+      {"when": "both", "text": "sand", "from": 21, "to": 35, "at": [34, 46], "zoom": 2},
+      {"when": "both", "text": "scarab", "from": 53, "to": 69, "at": [72, 91], "zoom": 2.8}
     ]
   }
 }
