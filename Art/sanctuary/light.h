@@ -1,4 +1,5 @@
 #include "motion.h"
+#include "exposure.h"
 #include <cmath>
 #include <algorithm>
 #include <cstdio>
@@ -12,14 +13,14 @@ double sq(double x){return x*x;}
 double s(double x){x=clamp(x,0.,1.);return x*x*(3-2*x);}
 double oval(double x,double y,double a,double b,double w,double h){return sqrt(sq((x-a)/w)+sq((y-b)/h));}
 void blend(int x,int y,double a,double r,double g,double b){
- double rgb[]={r,g,b};for(int c=0;c<3;c++)out[y][x][c]=round(out[y][x][c]*(1-a)+rgb[c]*a);
+ double rgb[]={r,g,b};for(int c=0;c<3;c++)out[y][x][c]=exposure::channel(out[y][x][c]*(1-a)+rgb[c]*a);
 }
 void glow(double X,double Y,double w,double h,double a,double r=0.76,double g=.89,double b=1){
 double col[]={r,g,b};
 for(int y=max(0,int(Y-3*h));y<min(H,int(Y+3*h+1));y++)
 for(int x=max(0,int(X-3*w));x<min(W,int(X+3*w+1));x++){
 double k=a*exp(-sq((x-X)/w)-sq((y-Y)/h));
-for(int c=0;c<3;c++)out[y][x][c]=min(255.,out[y][x][c]+k*col[c]+.5);}}
+for(int c=0;c<3;c++)out[y][x][c]=exposure::channel(out[y][x][c]+k*col[c]);}}
 constexpr double tau=2*M_PI;
 double T,sec; int scene;
 mt19937 gen;
@@ -50,8 +51,8 @@ void glitter(int x0,int y0,int w,int h){
  for(int i=0;i<110;i++){
  double x=x0+w*rnd(),y=y0+h*rnd(),p=rnd()*tau;
  double gust=motion::wind(sec/40.+y*.001,7);
- double a=pow(.5+.5*cos((2+i%5)*T+p+gust),6);
- glow(x+4*sin(T+p)+6*gust,y+.6*gust,2+a*9,.74,a*(night?27:36),.85,.94,1);
+ double a=pow(.5+.5*cos((2+i%5)*T+p+.68*gust),4);
+ glow(x+4*sin(T+p)+6*gust,y+.6*gust,2+a*9,.74,a*(night?24:32),.85,.94,1);
  }}
 void meteor(double x,double y){
  double f=sec-11;
@@ -63,7 +64,7 @@ void meteor(double x,double y){
 void stars(int x0,int y0,int w,int h){
  for(int i=0;i<106;i++){
  double x=x0+w*rnd(),y=y0+h*rnd(),p=tau*rnd();
- double k=pow(.5+.5*sin(p+T*(1+i%4)+motion::wind(sec/40,i,11)),4);
+ double k=pow(.5+.5*sin(p+T*(1+i%4)+motion::wind(sec/40,i,11)),3);
  glow(x,y,1.1,1.1,25+72*k);
  if(i%13==0)glow(x,y,3,3,k*17);
  }}
@@ -73,7 +74,7 @@ void swarm(int x,int y,int w,int h){
  b+=37*motion::wind(sec/40,j,9)+13*motion::wind(sec/40,90);
  c+=26*motion::wind(sec/40-.012,j+61,13);
  double k=pow(.5+.5*cos(a+T*(2+j%3)+motion::wind(sec/40,j+41)),4);
- glow(b,c,1.6,1.6,171*k,1,1,.46);glow(b,c,7,7,31*k,1,.84,.29);
+ glow(b,c,1.7,1.7,148*k,1,1,.46);glow(b,c,7,7,31*k,1,.84,.29);
  }}
 #include "paint.h"
 void prepare();
@@ -84,6 +85,7 @@ int main(int argc,char** argv){
  memcpy(out,src,sizeof src);still();prepare();memcpy(src,out,sizeof src);
  // Render one sample by frame number when checking an event.
  int begin=argc>4?atoi(argv[4]):0;
- for(int i=begin;i<(argc>4?begin+1:1920);i++){
- sec=i/24.;T=tau*i/480;gen.seed(2027);memcpy(out,src,sizeof src);animate();fwrite(out,1,sizeof out,stdout);
+ for(int f=begin;f<(argc>4?begin+1:1920);f++){
+ exposure::frame(out,f,[&](double i){
+ sec=i/24.;T=tau*i/480;gen.seed(2027);memcpy(out,src,sizeof src);animate();});
  }}

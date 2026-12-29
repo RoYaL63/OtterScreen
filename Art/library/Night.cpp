@@ -1,4 +1,5 @@
 #include "../sanctuary/motion.h"
+#include "../sanctuary/exposure.h"
 #include <cmath>
 #include <algorithm>
 #include <cstdio>
@@ -12,14 +13,14 @@ double sq(double x){return x*x;}
 double s(double x){x=clamp(x,0.,1.);return x*x*(3-2*x);}
 double oval(double x,double y,double a,double b,double w,double h){return sqrt(sq((x-a)/w)+sq((y-b)/h));}
 void blend(int x,int y,double a,double r,double g,double b){
- double rgb[]={r,g,b};for(int c=0;c<3;c++)out[y][x][c]=round(out[y][x][c]*(1-a)+rgb[c]*a);
+ double rgb[]={r,g,b};for(int c=0;c<3;c++)out[y][x][c]=exposure::channel(out[y][x][c]*(1-a)+rgb[c]*a);
 }
 void glow(double X,double Y,double w,double h,double a,double r=0.76,double g=.89,double b=1){
 double col[]={r,g,b};
 for(int y=max(0,int(Y-3*h));y<min(H,int(Y+3*h+1));y++)
 for(int x=max(0,int(X-3*w));x<min(W,int(X+3*w+1));x++){
 double k=a*exp(-sq((x-X)/w)-sq((y-Y)/h));
-for(int c=0;c<3;c++)out[y][x][c]=min(255.,out[y][x][c]+k*col[c]+.5);}}
+for(int c=0;c<3;c++)out[y][x][c]=exposure::channel(out[y][x][c]+k*col[c]);}}
 constexpr double tau=2*M_PI;
 double T,sec; int scene;
 mt19937 gen;
@@ -37,7 +38,7 @@ void resampleAt(int x,int y,double u,double v,double mix=1){
  out[y][x][c]=round(src[y][x][c]+mix*(p-src[y][x][c]));
  }}
 void lamp(double x,double y,double rad,double amt,double phase){
- double a=amt*(.43+.17*motion::wind(sec/60.,int(phase*41),59)+.28*sin(23*T+phase+.7*sin(41*T))+.16*cos(58*T+phase)+.1*sin(79*T+.8*phase)+.24*sin(5*T+phase));
+ double a=amt*exposure::flame(sec,phase);
  glow(x,y,rad,rad*1.12,a,1,.54,.18);
  glow(x,y,rad*.41,rad*.55,a*1.3,1,.8,.42);
 }
@@ -48,8 +49,7 @@ void vapor(int x0,int y0,int length,double w,double scale){
  double xx=x0+scale*(sin(9*p-4*T)*(.16+.84*p)*13-15*p)-shift*.6;
  glow(xx,y0-i,3+6*p,1.18,10*s(p/.1)*s((1-p)/.84)*(.7+.3*sin(5*T-10*p)),1,.9,.8);
  }}
-void breathe(int x0,int y0,int w,int h,double phase){
-}
+
 void blink(int cx,int cy,double w,double h,double tilt){
  double times[]={3.8,11.4,17.4};
  double b=0;
@@ -70,7 +70,7 @@ double fall(double x,double a,double b){return s((x-a)/(b-a));}
 
 #define OTHER
 void library(){
- breathe(558,423,157,122,.73);
+
  blink(515,312,17,12,-2.5);blink(593,291,6,6,4);
  vapor(291,549,132,13,1);
  double sun=.5+.3*cos(T)+.19*sin(3*T);
@@ -119,19 +119,24 @@ void library(){
  }
  lamp(134,522,108,24,1);lamp(523,204,36,16,2);lamp(1182,423,27,19,3);lamp(1055,348,30,17,4);lamp(965,290,25,18,5);lamp(920,34,41,20,6);lamp(1310,368,27,18,7);
  for(int i=0;i<27;i++){
- double r=i/27.;glow(131+3*sin(32*T+r*2)*r+2*cos(54*T)*r,534-i*(1+.12*sin(39*T)),5.4-4.1*r,1.6,56*(1-r),1,.76,.39);}
+ double r=i/27.;glow(131+2.3*sin(19*T+r*2)*r+1.6*cos(29*T)*r,534-i*(1+.1*sin(27*T+.44*sin(9*T))),5.4-4.1*r,1.6,56*(1-r),1,.76,.39);}
 }
 #define CITY
 
+constexpr bool night=true;
+#include "squirrel.h"
 void butterfly(double X,double Y,double flying,double k,double angle){
- double phase=sec*14.8+1.4*motion::wind(sec/60.,18,42)+.9*sin(2.4*sec)+.44*sin(4.3*sec);
+ double phase=sec*13.4+1.1*motion::wind(sec/60.,18,34)+.9*sin(2.4*sec)+.44*sin(4.3*sec);
  double rest=.59-.18*(exp(-sq((sec-24.64)/.2))+exp(-sq((sec-45.46)/.22)))+.14*sin(1.33*sec)+.09*cos(.71*sec);
  double aperture=rest*(1-flying)+flying*(.68+.29*cos(phase));
  double co=cos(angle),si=sin(angle);
- glow(X,Y,21,15,12*k,.4,1,.94);
+ // Smaller in the distance. Warm bounced light on the lower wings.
+ double scale=.69+.064*s((Y-150)/221.);
+ k*=night?.77:.82;
  for(int y=max(0,int(Y)-32);y<min(H,int(Y+33));y++)
  for(int x=max(0,int(X)-32);x<min(W,int(X+33));x++){
  double u=(x-X)*co+(y-Y)*si,v=-(x-X)*si+(y-Y)*co;
+ u/=scale;v/=scale;
  double d=abs(u)/(aperture*(1+.11*(u>0?1:-1)*sin(sec*3))),j=v+d*(.54-aperture*.49)+.004*d*d*sin(phase-.42-.034*d)*flying;
  double f=hypot((d-12)/12.4,(j+4+.14*d)/9.3);
  double g=hypot((d-9)/9.2,(j-7+.05*d)/7.9);
@@ -139,13 +144,15 @@ void butterfly(double X,double Y,double flying,double k,double angle){
  if(r<1.09){
  double a=s((1.08-r)*8),m=s((.89-r)*8)*(.82+.18*cos(15*atan2(j,d)+.12*d));
  double dots=s((r-.78)*19)*s((1-r)*23)*pow(.5+.5*cos(d*1.52+j*.85),8);
- blend(x,y,k*a,11+48*m+218*dots,26+196*m+180*dots,33+202*m+129*dots);}
+ double warm=s((v+7)/17.)*(night?.36:1.);
+ blend(x,y,k*a,25+68*m+48*warm+98*dots,40+122*m+56*dots,45+137*m-34*warm+39*dots);}
  double body=s((1.24-hypot(u/1.58,v/7.9))*3);
  if(v<-4&&v>-12)body=max(body,s((.88-abs(abs(u)+.54*(v+4)))*1.5));
  blend(x,y,body*k,39,23,14);
  }}
 void events(){
- if(sec<1||sec>55)return;
+ squirrel();
+ if(sec<.2||sec>55)return;
  double t=sec-7.15,p=sec-25;
  // The shelf book springs back after the butterfly releases its weight.
  double lean=13*motion::spring(t,6.6,4.7)*(1-motion::spring(p,6.8,5.2));
@@ -161,18 +168,20 @@ void events(){
  auto l=[&](int row){return src[row][U][c]*(1-du)+src[row][U+1][c]*du;};
  out[y][x][c]=round(out[y][x][c]*(1-a)+a*(l(V)*(1-dv)+l(V+1)*dv));}
  }}
- double A=s((sec-1.6)/5.55),B=s((sec-24.65)/3.7),C=s((sec-45.5)/7.4);
+ // Start beyond the right edge with a nonzero horizontal velocity.
+ double u=clamp((sec-.2)/6.95,0.,1.);
+ double A=u+u*u-u*u*u,B=s((sec-24.65)/3.7),C=s((sec-45.5)/8.1);
  double f=sin(M_PI*A),g=sin(M_PI*B),h=sin(M_PI*C);
  double fly=s((f+g+h)*3.9);
- double x=1504-741*A-lean*(1-B)-54*B+1064*C+f*35*sin(3*sec)+g*93+h*37*sin(sec*2);
- double y=271-145*A+245*B-401*C+f*(62+32*cos(3*sec))+g*16*cos(sec*4)+h*(43+49*sin(2.4*sec));
- double phase=sec*14.8+1.4*motion::wind(sec/60.,18,42)+.9*sin(2.4*sec)+.44*sin(4.3*sec);
- double k=s((sec-1.6)/1.3)*s((53-sec)/.75);
+ double x=2006-1243*A-lean*(1-B)-54*B+1325*C+f*35*sin(3*sec)+g*93+h*37*sin(sec*2);
+ double y=238-109*A+245*B-270*C+f*(62+32*cos(3*sec))+g*16*cos(sec*4)+h*(43+49*sin(2.4*sec));
+ double phase=sec*13.4+1.1*motion::wind(sec/60.,18,34)+.9*sin(2.4*sec)+.44*sin(4.3*sec);
+ double k=1;
  double lift=exp(-sq((sec-24.65)/.19))+exp(-sq((sec-45.5)/.22));
  x+=fly*27*motion::wind(sec/60.,37,41);
  y+=fly*23*motion::wind(sec/60.-.005,11,48)+2.4*lift;
- double bank=.09+.07*sin(1.55*sec)+fly*(.36*sin(3*sec)+.62*(h-f)+.14*cos(4.8*sec));
- butterfly(x+2*fly*sin(phase*.5),y+fly*(2*sin(phase-.6)+5*sin(sec*6)),fly,k,bank);
+ double bank=.09+.07*sin(1.55*sec)+fly*(.27*sin(3*sec)+.83*(h-f)-.3*g+.14*cos(4.8*sec));
+ butterfly(x+2*fly*sin(phase*.5),y+fly*(1.3*sin(phase-.74)+3.6*sin(sec*5.2)),fly,k,bank);
  for(int i=1;i<=38;i++){
  double q=rnd(),b=rnd()*tau;
  double a=exp(-sq((sec-28.6-q*.82)/1.05))+exp(-sq((sec-46.5-q)/1.1));
@@ -184,11 +193,12 @@ void events(){
 int main(int argc,char** argv){
  scene=4;FILE* file=fopen(argv[1],"rb");if(!file||fread(src,1,sizeof src,file)!=sizeof src)return 1;
  int n=argc>2?atoi(argv[2]):1;
- for(int f=0;f<1440;f+=n){
- sec=f/24.;T=tau*(f%480)/480;memcpy(out,src,sizeof src);gen.seed(1923);
+ for(int index=0;index<1440;index+=n){
+ exposure::frame(out,index,[&](double f){
+ sec=f/24.;T=tau*fmod(f,480.)/480;memcpy(out,src,sizeof src);gen.seed(1923);
 
  if(scene==4)library();
 
  gen.seed(4365);events();
- fwrite(out,1,sizeof out,stdout);
+ });
  }}

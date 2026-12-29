@@ -145,14 +145,14 @@ void animate(){
  volcano();
  leviathan();
  vapour(1211,504,117,-9,.36);
- glow(1743,513,81,73,18+5*sin(7*T)+3*cos(19*T),1,.59,.22);
+ glow(1743,513,81,73,18+4*sin(6*T+.36*sin(3*T))+2*cos(14*T),1,.59,.22);
  if(night){swarm(213,400,768,210);meteor(1110,39);}
  for(int i=0;i<23;i++){
-  double u=fract(rnd()+T/tau),v=.52*u+.48*motion::ease(u);
+  double u=fract(rnd()+T/tau),v=.61*u+.39*motion::ease(u);
   double air=motion::wind(sec/40.-u*.04,31),roll=motion::wind(sec/40.,i,14);
   double x=1840-1101*v-441*rnd()+52*sin(13*u+i)+67*air+29*roll;
   double y=31+587*v+31*cos(9*u+i)+21*roll;
-  double a=s(u*6)*s((1-u)*7),angle=i+17*u+roll+.6*air;
+  double a=s(u*6)*s((1-u)*7)*(.85+.15*cos(i+roll*2)),angle=i+17*u+roll+.6*air;
   ovalMark({x,y},5,1.3+1.38*sq(cos(i+24*u)),angle,night?0xe4acdc:0xf78eac,a*.88);
   ovalMark({x-1,y-.6},3,1,angle,0xffedde,a*.86);
  }

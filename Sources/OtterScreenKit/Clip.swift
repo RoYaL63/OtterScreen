@@ -14,21 +14,10 @@ public final class Clip {
     private let store: SceneStore
     private var looper: AVPlayerLooper?
     private var quality: Quality?
-    fileprivate var backdrop: CGImage?
-
-    // Couleurs diffuses pour les marges. Calcul unique, partagé entre les écrans.
-    private func backdrop(for image: CGImage) -> CGImage? {
-        let w = 24, h = 10
-        guard let context = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8,
-                                      bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
-        let rect = CGRect(x: 0, y: 0, width: w, height: h)
-        context.interpolationQuality = .high
-        context.draw(image, in: rect)
-        context.setFillColor(red: 0.015, green: 0.025, blue: 0.055, alpha: 0.45)
-        context.fill(rect)
-        return context.makeImage()
-    }
+    // Art/river/day.inc réserve la première boucle de 20 s au fondu sans carpe.
+    private static let riverPeriod = 20.0
+    private var riverBlend = false
+    private var resumeObserver: NSKeyValueObservation?
 
     public init(_ scene: SceneInfo, _ phase: Phase, store: SceneStore) {
         self.scene = scene
@@ -44,17 +33,37 @@ public final class Clip {
     }
 
     /// `needed` vaut faux quand le mélange jour/nuit rend l'ambiance invisible : tout est alors libéré.
-    public func update(_ target: ClipState, needed: Bool) {
+    public func update(_ target: ClipState, needed: Bool, blending: Bool = false) {
         if needed {
             if still == nil, let image = loadStill() {
                 still = image
-                backdrop = backdrop(for: image)
             }
         } else {
             still = nil
-            backdrop = nil
+        }
+        let cleanLoop = needed && blending && phase == .day && scene.id == "river"
+        var resume: CMTime?
+        if cleanLoop != riverBlend {
+            riverBlend = cleanLoop
+            // Conserver la phase de l'écume et du ciel aux deux limites du fondu.
+            if let t = player?.currentTime().seconds, t.isFinite {
+                resume = CMTime(seconds: t.truncatingRemainder(dividingBy: Self.riverPeriod),
+                                preferredTimescale: 600)
+            }
+            apply(.released)
         }
         apply(needed ? target : .released)
+        if let resume, let player {
+            // Le looper insère son premier élément de manière asynchrone.
+            resumeObserver = player.observe(\.status, options: [.initial, .new]) { [weak self] queue, _ in
+                guard queue.status == .readyToPlay else { return }
+                DispatchQueue.main.async {
+                    guard let self, self.player === queue, self.resumeObserver != nil else { return }
+                    self.resumeObserver = nil
+                    queue.seek(to: resume, toleranceBefore: .zero, toleranceAfter: .zero)
+                }
+            }
+        }
     }
 
     private func apply(_ target: ClipState) {
@@ -77,12 +86,20 @@ public final class Clip {
         let player = AVQueuePlayer()
         player.isMuted = true
         player.preventsDisplaySleepDuringVideoPlayback = false
-        looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
+        let item = AVPlayerItem(url: url)
+        if riverBlend {
+            let end = CMTime(seconds: Self.riverPeriod, preferredTimescale: 600)
+            looper = AVPlayerLooper(player: player, templateItem: item,
+                                    timeRange: CMTimeRange(start: .zero, duration: end))
+        } else {
+            looper = AVPlayerLooper(player: player, templateItem: item)
+        }
         self.player = player
         quality = wanted
     }
 
     private func unload() {
+        resumeObserver = nil
         player?.pause()
         looper?.disableLooping()
         looper = nil
@@ -101,9 +118,13 @@ public final class ClipLayer {
     public let container = CALayer()
     public let video = AVPlayerLayer()
     public let picture = CALayer()
+    private var lastImage: CGImage?
+    private var lastBounds: CGRect = .null
+    private var lastFill = false
 
     init(in root: CALayer) {
         container.frame = root.bounds
+        container.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
         container.allowsGroupOpacity = true
         container.contentsGravity = .resize
         container.magnificationFilter = .linear
@@ -118,10 +139,28 @@ public final class ClipLayer {
     }
 
     public func show(_ clip: Clip, opacity: Float, hidden: Bool, fillScreen: Bool = false) {
-        container.contents = fillScreen ? nil : clip.backdrop
-        picture.contents = clip.still
-        picture.contentsGravity = fillScreen ? .resizeAspectFill : .resizeAspect
-        video.videoGravity = fillScreen ? .resizeAspectFill : .resizeAspect
+        // Un lecteur partagé, mais chaque écran a son propre rapport de forme.
+        // Limiter la couche vidéo au panorama évite que ses marges opaques
+        // recouvrent le prolongement, en particulier lors de la reprise.
+        let bounds = container.bounds
+        if clip.still !== lastImage || bounds != lastBounds || lastFill != fillScreen {
+            lastImage = clip.still
+            lastBounds = bounds
+            lastFill = fillScreen
+            var frame = bounds
+            if !fillScreen, let image = clip.still {
+                let panorama = Panorama(image: image, bounds: bounds)
+                frame = panorama.frame
+                container.contents = panorama.background(image)
+            } else {
+                container.contents = nil
+            }
+            picture.contents = clip.still
+            picture.contentsGravity = fillScreen ? .resizeAspectFill : .resizeAspect
+            video.videoGravity = fillScreen ? .resizeAspectFill : .resizeAspect
+            picture.frame = frame
+            video.frame = frame
+        }
         if video.player !== clip.player { video.player = clip.player }
         container.opacity = opacity
         container.isHidden = hidden

@@ -1,4 +1,5 @@
 #include "../sanctuary/motion.h"
+#include "../sanctuary/exposure.h"
 #include <cmath>
 #include <algorithm>
 #include <cstdio>
@@ -12,18 +13,19 @@ double sq(double x){return x*x;}
 double s(double x){x=clamp(x,0.,1.);return x*x*(3-2*x);}
 double oval(double x,double y,double a,double b,double w,double h){return sqrt(sq((x-a)/w)+sq((y-b)/h));}
 void blend(int x,int y,double a,double r,double g,double b){
- double rgb[]={r,g,b};for(int c=0;c<3;c++)out[y][x][c]=round(out[y][x][c]*(1-a)+rgb[c]*a);
+ double rgb[]={r,g,b};for(int c=0;c<3;c++)out[y][x][c]=exposure::channel(out[y][x][c]*(1-a)+rgb[c]*a);
 }
 void glow(double X,double Y,double w,double h,double a,double r=0.76,double g=.89,double b=1){
 double col[]={r,g,b};
 for(int y=max(0,int(Y-3*h));y<min(H,int(Y+3*h+1));y++)
 for(int x=max(0,int(X-3*w));x<min(W,int(X+3*w+1));x++){
 double k=a*exp(-sq((x-X)/w)-sq((y-Y)/h));
-for(int c=0;c<3;c++)out[y][x][c]=min(255.,out[y][x][c]+k*col[c]+.5);}}
+for(int c=0;c<3;c++)out[y][x][c]=exposure::channel(out[y][x][c]+k*col[c]);}}
 #include "passage.inc"
 int main(){
 fread(src,1,sizeof src,fopen("river.rgb","rb"));
-for(int f=0;f<960;f++){
+for(int index=0;index<960;index++){
+exposure::frame(out,index,[&](double f){
 memcpy(out,src,sizeof src);
 double t=f*2*M_PI/480;
 for(int y=3;y<130;y++)for(int x=816;x<1398;x++){
@@ -64,5 +66,5 @@ for(int j=0;j<42;j++){
  if(j>36)glow(X,Y+2*(571-Y),2,7,30*l,1,.78,.26);
 }
 event(f/24.);
-fwrite(out,1,sizeof out,stdout);
+});
 }}

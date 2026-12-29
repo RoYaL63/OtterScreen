@@ -56,11 +56,13 @@ void beetle(){
  double t=sec-53;
  if(t<=0||t>=16)return;
  double a=envelope(t,0,16,1.1,1.6);
- double u=(t-2.1*motion::ease((t-5)/2.1))/13.9;
+ // Integrate a nonnegative stride speed so a pause never reverses the gait.
+ auto ramp=[](double t){double v=clamp(t/.6,0.,1.);return .6*v*v*v*(1-.5*v)+max(0.,t-.6);};
+ double u=(t-ramp(t-4.9)+ramp(t-6.9))/14.;
  double v=.68*u+.32*motion::ease(u);
  double x=1601-395*v,y=757-44*v+14*sin(v*6.6);
  double phase=v*tau*22,heading=.1-.23*cos(6.6*v)+.075*sin(phase)+.28*bell((t-6.2)/.44);
- double speed=1-envelope(t,4.8,7.3,.7,.7);
+ double speed=1-envelope(t,4.9,7.5,.6,.6);
  double light=night?.66:1.;
  auto at=[&](double X,double Y){return Point{x,y}+Point{X,Y}.turn(heading);};
  ovalMark(at(5,5),23,9,heading,0x1d0e25,.71*a,1);

@@ -1,6 +1,8 @@
 B fish[160][480][4];
 void event(double sec){
- double t=sec-6;
+ // Seconds 0–20 are a clean loop for the solar crossfade. The day-only
+ // koi and its wake must stay entirely inside the second half.
+ double t=sec-26;
  if(t<-2||t>5)return;
  double X=938+54*t+9*sin(1.7*t);
  for(int k=0;k<4;k++){

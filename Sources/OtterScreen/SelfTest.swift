@@ -66,6 +66,37 @@ enum SelfTest {
         try expect(!item.isEnabled, "désactivation de l'ouverture à la connexion")
     }
 
+    // Le même décor doit aussi couvrir les écrans absents pendant le test.
+    private static func checkFraming(_ layer: ClipLayer, _ clip: Clip) throws {
+        guard let image = clip.still else { throw Failure(message: "Panorama absent") }
+        let original = layer.container.bounds
+        let ratio = CGFloat(image.width) / CGFloat(image.height)
+        let player = clip.player
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer {
+            layer.container.bounds = original
+            layer.show(clip, opacity: 1, hidden: false)
+            CATransaction.commit()
+        }
+        for (w, h) in [(1470, 956), (3440, 1440), (3840, 1080), (900, 1440), (image.width, image.height)] {
+            let bounds = CGRect(x: 0, y: 0, width: w, height: h)
+            layer.container.bounds = bounds
+            layer.show(clip, opacity: 1, hidden: false)
+            let frame = layer.picture.frame
+            try expect(frame == layer.video.frame && bounds.insetBy(dx: -0.01, dy: -0.01).contains(frame),
+                       "Le panorama dépasse l’écran")
+            try expect(abs(frame.width / frame.height - ratio) < 0.00001 &&
+                       min(bounds.width - frame.width, bounds.height - frame.height) < 0.01,
+                       "Déformation ou réduction excessive")
+            let backdrop = layer.container.contents as AnyObject?
+            try expect((backdrop != nil) == (bounds != frame), "Remplissage des marges")
+            layer.show(clip, opacity: 0.6, hidden: false)
+            try expect(layer.container.contents as AnyObject? === backdrop && layer.video.player === player,
+                       "Le fondu a recréé les marges ou le lecteur")
+        }
+    }
+
     private static func check(_ scene: SceneInfo) throws {
         let name = scene.title
         let wallpaper = Wallpaper(scene, store: SceneFiles.store)
@@ -90,7 +121,9 @@ enum SelfTest {
                 let layer = mix == 0 ? window.day! : window.night!
                 let bounds = layer.container.bounds
                 wait(2) { !layer.video.videoRect.isEmpty }
-                let rect = layer.video.videoRect
+                let rect = layer.video.convert(layer.video.videoRect, to: layer.container)
+                try expect(layer.picture.frame == layer.video.frame, "Alignement de l’image et de la vidéo")
+                try expect(abs(rect.midX - bounds.midX) < 1 && abs(rect.midY - bounds.midY) < 1, "Centrage")
                 try expect(!rect.isEmpty && bounds.insetBy(dx: -1, dy: -1).contains(rect), "panorama entier")
                 if let still = shown.still {
                     let ratio = CGFloat(still.width) / CGFloat(still.height)
@@ -99,13 +132,18 @@ enum SelfTest {
                 if scene.id == "sanctuary" { print("Panorama", bounds.size, rect) }
             }
             let player = shown.player
+            if scene.id == "library", let window = wallpaper.windows.first {
+                let layer = mix == 0 ? window.day! : window.night!
+                try checkFraming(layer, shown)
+            }
             for fill in [false, true, false] {
                 wallpaper.update(.playing(.full), mix: mix, fillScreen: fill)
                 for window in wallpaper.windows {
                     let layer = mix == 0 ? window.day! : window.night!
                     try expect(layer.picture.contentsGravity == (fill ? .resizeAspectFill : .resizeAspect), "cadrage fixe")
                     try expect(layer.video.videoGravity == (fill ? .resizeAspectFill : .resizeAspect), "cadrage animé")
-                    try expect((layer.container.contents == nil) == fill, "marges du panorama")
+                    let margins = !fill && layer.picture.frame != layer.container.bounds
+                    try expect((layer.container.contents != nil) == margins, "marges du panorama")
                     try expect(layer.video.player === player, "changement de cadrage sans redémarrage")
                 }
             }
@@ -128,6 +166,27 @@ enum SelfTest {
         wallpaper.update(.playing(.full), mix: 0.5)
         wait(3) { time(day) > 0.2 && time(night) > 0.2 }
         try expect(time(day) > 0.2 && time(night) > 0.2, "\(name) : fondu")
+        if scene.id == "river" {
+            for quality in [Quality.full, .eco] {
+                wallpaper.update(.playing(quality), mix: 0)
+                wait(3) { time(day) > 0.1 }
+                day.player?.seek(to: CMTime(seconds: 26, preferredTimescale: 600),
+                                 toleranceBefore: .zero, toleranceAfter: .zero)
+                wait(2) { time(day) >= 25.9 }
+                try expect(time(day) >= 25.9, "Carpe accessible le jour")
+                wallpaper.update(.playing(quality), mix: 0.01)
+                wait(3) { time(day) > 5.9 && time(night) > 0.1 }
+                try expect((5.9..<9).contains(time(day)), "Reprise du fondu sans carpe à 6 s (\(time(day)) s)")
+                let player = day.player, item = player?.currentItem
+                wallpaper.update(.playing(quality), mix: 0.8)
+                try expect(day.player === player, "Lecteur stable pendant le fondu")
+                player?.seek(to: CMTime(seconds: 19.7, preferredTimescale: 600),
+                             toleranceBefore: .zero, toleranceAfter: .zero)
+                wait(3) { player?.currentItem !== item && time(day) < 2 }
+                try expect(player?.currentItem !== item && time(day) < 2 && time(night) > 0,
+                           "Boucle de 20 s sans carpe pendant le fondu en \(quality)")
+            }
+        }
         wallpaper.select(scene)
         try expect(day.player == nil && night.player == nil && day.still == nil, "\(name) : libération")
     }
