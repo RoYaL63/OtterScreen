@@ -14,6 +14,21 @@ public final class Clip {
     private let store: SceneStore
     private var looper: AVPlayerLooper?
     private var quality: Quality?
+    fileprivate var backdrop: CGImage?
+
+    // Couleurs diffuses pour les marges. Calcul unique, partagé entre les écrans.
+    private func backdrop(for image: CGImage) -> CGImage? {
+        let w = 24, h = 10
+        guard let context = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8,
+                                      bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        let rect = CGRect(x: 0, y: 0, width: w, height: h)
+        context.interpolationQuality = .high
+        context.draw(image, in: rect)
+        context.setFillColor(red: 0.015, green: 0.025, blue: 0.055, alpha: 0.45)
+        context.fill(rect)
+        return context.makeImage()
+    }
 
     public init(_ scene: SceneInfo, _ phase: Phase, store: SceneStore) {
         self.scene = scene
@@ -31,9 +46,13 @@ public final class Clip {
     /// `needed` vaut faux quand le mélange jour/nuit rend l'ambiance invisible : tout est alors libéré.
     public func update(_ target: ClipState, needed: Bool) {
         if needed {
-            if still == nil { still = loadStill() }
+            if still == nil, let image = loadStill() {
+                still = image
+                backdrop = backdrop(for: image)
+            }
         } else {
             still = nil
+            backdrop = nil
         }
         apply(needed ? target : .released)
     }
@@ -81,20 +100,28 @@ public final class Clip {
 public final class ClipLayer {
     public let container = CALayer()
     public let video = AVPlayerLayer()
+    public let picture = CALayer()
 
     init(in root: CALayer) {
         container.frame = root.bounds
         container.allowsGroupOpacity = true
-        container.contentsGravity = .resizeAspectFill
+        container.contentsGravity = .resize
+        container.magnificationFilter = .linear
+        picture.frame = container.bounds
+        picture.contentsGravity = .resizeAspect
+        container.addSublayer(picture)
         container.masksToBounds = true
         video.frame = container.bounds
-        video.videoGravity = .resizeAspectFill
+        video.videoGravity = .resizeAspect
         container.addSublayer(video)
         root.addSublayer(container)
     }
 
-    public func show(_ clip: Clip, opacity: Float, hidden: Bool) {
-        container.contents = clip.still
+    public func show(_ clip: Clip, opacity: Float, hidden: Bool, fillScreen: Bool = false) {
+        container.contents = fillScreen ? nil : clip.backdrop
+        picture.contents = clip.still
+        picture.contentsGravity = fillScreen ? .resizeAspectFill : .resizeAspect
+        video.videoGravity = fillScreen ? .resizeAspectFill : .resizeAspect
         if video.player !== clip.player { video.player = clip.player }
         container.opacity = opacity
         container.isHidden = hidden

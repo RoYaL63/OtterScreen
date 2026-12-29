@@ -14,6 +14,8 @@ final class StatusMenu: NSObject {
     var onSchedule: (Schedule, Double) -> Void = { _, _ in }
     var onToggleSun: () -> Void = {}
     var onRetryPosition: () -> Void = {}
+    var onFraming: (Bool) -> Void = { _ in }
+    private(set) var framingItems: [NSMenuItem] = []
     var onToggleLogin: () -> Void = {}
 
     private let header = NSMenuItem(title: "OtterScreen", action: nil, keyEquivalent: "")
@@ -50,6 +52,14 @@ final class StatusMenu: NSObject {
             modeItems.append(item)
         }
         menu.addItem(.separator())
+        let framing = NSMenu()
+        for (index, label) in ["Panorama entier", "Remplir l’écran"].enumerated() {
+            let item = framing.addItem(withTitle: label, action: #selector(chooseFraming(_:)), keyEquivalent: "")
+            item.tag = index
+            item.target = self
+            framingItems.append(item)
+        }
+        menu.addItem(withTitle: "Cadrage", action: nil, keyEquivalent: "").submenu = framing
         menu.addItem(withTitle: "Cycle jour et nuit", action: nil, keyEquivalent: "").submenu = makeScheduleMenu()
         loginItem.target = self
         menu.addItem(loginItem)
@@ -84,6 +94,12 @@ final class StatusMenu: NSObject {
         for item in sceneItems { item.state = scenes[item.tag] == scene ? .on : .off }
         for item in modeItems { item.state = item.tag == mode.rawValue ? .on : .off }
     }
+
+    func markFraming(fill: Bool) {
+        for item in framingItems { item.state = (item.tag == 1) == fill ? .on : .off }
+    }
+
+    @objc private func chooseFraming(_ sender: NSMenuItem) { onFraming(sender.tag == 1) }
 
     func markLogin(_ enabled: Bool) { loginItem.state = enabled ? .on : .off }
 

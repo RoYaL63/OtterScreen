@@ -114,6 +114,14 @@ public final class ScreenEngine {
 
     private func key(_ name: String) -> String { keyPrefix + name }
     private var asleep: Bool { displaysAsleep || sessionInactive }
+    public var fillsScreen: Bool { prefs.bool(forKey: key("FillScreen")) }
+
+    public func setFillScreen(_ enabled: Bool) {
+        prefs.set(enabled, forKey: key("FillScreen"))
+        refresh()
+        onChange()
+    }
+
     public var followsSun: Bool { prefs.bool(forKey: key("Solar")) }
 
     public func hour(for schedule: Schedule) -> Double { prefs.double(forKey: key(schedule.rawValue)) }
@@ -276,7 +284,7 @@ public final class ScreenEngine {
         let visible = wallpaper.windows.map { $0.isDesktopVisible(windows: covering) }
         let conditions = PlaybackConditions(mode: mode, onBattery: battery, lowPower: low, asleep: asleep, anyScreenVisible: visible.contains(true))
         let mix = currentMix(now)
-        wallpaper.update(conditions.state, mix: mix)
+        wallpaper.update(conditions.state, mix: mix, fillScreen: fillsScreen)
 
         report(wallpaper, mix: mix, sunDetail: sunDetail, visible: visible, context: "battery=\(battery) low=\(low) sleep=\(asleep)")
     }
