@@ -2,7 +2,7 @@
   "river": {
     "loop": 40,
     "cues": [
-      {"when": "day", "text": "koi", "from": 4, "to": 8, "at": [48, 65], "zoom": 2.6},
+      {"when": "day", "text": "koi", "from": 24, "to": 28, "at": [48, 65], "zoom": 2.6},
       {"when": "night", "text": "star", "from": 1, "to": 4, "at": [53, 8], "zoom": 2.6},
       {"when": "night", "text": "koi_pair", "from": 4, "to": 8, "at": [44, 63], "zoom": 2.6},
       {"when": "night", "text": "shooting", "from": 11.7, "to": 13, "at": [53, 10], "zoom": 2},
@@ -23,21 +23,22 @@
   "library": {
     "loop": 60,
     "cues": [
-      {"when": "both", "text": "butterfly_in", "from": 2, "to": 7, "at": [58, 27], "zoom": 1.6},
-      {"when": "both", "text": "butterfly_shelf", "from": 7, "to": 25, "at": [39, 19], "zoom": 2.8},
-      {"when": "both", "text": "butterfly_book", "from": 25, "to": 28, "at": [38, 33], "zoom": 2},
+      {"when": "both", "text": "butterfly_in", "from": 0.4, "to": 7.15, "at": [68, 28], "zoom": 1.4},
+      {"when": "both", "text": "butterfly_shelf", "from": 7.15, "to": 24.65, "at": [39, 19], "zoom": 2.8},
+      {"when": "both", "text": "butterfly_book", "from": 24.65, "to": 28.35, "at": [38, 33], "zoom": 2},
       {"when": "both", "text": "dust", "from": 28, "to": 31, "at": [36, 43], "zoom": 2.8},
-      {"when": "both", "text": "butterfly_out", "from": 46, "to": 53, "at": [58, 27], "zoom": 1.6}
+      {"when": "both", "text": "squirrel", "from": 31.6, "to": 45.5, "at": [88, 38], "zoom": 2.8},
+      {"when": "both", "text": "butterfly_out", "from": 45.5, "to": 52.5, "at": [68, 28], "zoom": 1.4}
     ]
   },
   "rooftop": {
     "loop": 60,
     "cues": [
-      {"when": "both", "text": "bird_in", "from": 3, "to": 7, "at": [74, 34], "zoom": 1.6},
-      {"when": "both", "text": "bird_rail", "from": 7, "to": 46, "at": [57, 50], "zoom": 2.8},
+      {"when": "both", "text": "bird_in", "from": 3, "to": 7.3, "at": [66, 40], "zoom": 1.8},
+      {"when": "both", "text": "bird_rail", "from": 7.3, "to": 46.26, "at": [56, 50], "zoom": 2.8},
       {"when": "both", "text": "lightning", "from": 26, "to": 27, "at": [56, 18], "zoom": 1.8},
       {"when": "both", "text": "neon", "from": 27, "to": 38, "at": [67, 40], "zoom": 1.6},
-      {"when": "both", "text": "bird_out", "from": 46, "to": 50, "at": [48, 27], "zoom": 1.8}
+      {"when": "both", "text": "bird_out", "from": 46.26, "to": 51.8, "at": [65, 38], "zoom": 1.8}
     ]
   },
   "sanctuary": {

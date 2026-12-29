@@ -38,6 +38,7 @@
   "rooftop_always": "Cae la lluvia, el café humea y un coche volador cruza la ciudad.",
   "koi": "Una carpa koi asoma a la superficie", "koi_pair": "Dos carpas se cruzan, una blanca y otra oscura", "star": "Una estrella destella", "shooting": "Una estrella fugaz cruza el cielo",
   "birds": "Cinco pájaros cruzan el cielo", "aurora": "La aurora se vuelve rosa", "snow": "Cae la nieve", "slide": "La nieve se desliza del tejado", "sparkle": "El sol centellea en el agua",
+  "squirrel": "Una ardilla trepa por el árbol al otro lado de la cristalera",
   "butterfly_in": "Llega una mariposa azul", "butterfly_shelf": "Se posa en un libro, que se inclina", "butterfly_book": "Vuela hasta el libro abierto", "dust": "Un polvo dorado sube de las páginas", "butterfly_out": "La mariposa se va",
   "bird_in": "Llega un pajarito", "bird_rail": "Descansa en la barandilla", "lightning": "Cae un rayo", "neon": "El neón rosa se vuelve turquesa", "bird_out": "El pájaro se va",
   "sun_h": "El día y la noche, a su hora",

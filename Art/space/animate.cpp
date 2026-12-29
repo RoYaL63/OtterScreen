@@ -19,7 +19,7 @@ void prepare(){
  }
 }
 void floatPencil(){
- double t=sec-53.6,k=t>0?sin(1.63*t)*exp(-.38*t):0;
+ double t=sec-53.6,k=t>0?sin(1.47*t)*exp(-.48*t)*s(t/.32):0;
  double a=.25*sin(.5*T)+.11*sin(2*T+.52)+.22*k;
  double cx=1141+17*sin(.5*T)+6*cos(T)+9*k,cy=426+23*cos(.5*T)+5*sin(2*T)-6*k;
  double co=cos(a),si=sin(a);
@@ -56,11 +56,11 @@ void collision(){
    auto p=path(t);double a=s((t+2.35)/.8);
    glow(p.x,p.y,11,11,73*a,1,.47,.23);
    ovalMark(p,4.7,3.8,1.8*t,0xffd099,a);
-   glow(p.x+1,p.y-1,3,3,165*a,1,1,.94);
+   glow(p.x+1,p.y-1,3,3,142*a,1,1,.94);
   }
  }
  if(t<0)return;
- double flash=s(t/.18)*exp(-2.2*t);
+ double flash=s(t/.25)*exp(-2.1*t);
  glow(1008,219,72,54,149*flash,1,.57,.4);
  glow(1008,219,16,16,342*flash,1,.94,.87);
  glow(1008,219,100,2.4,116*flash,1,.79,.64);

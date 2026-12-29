@@ -15,26 +15,28 @@ void event(double sec){
  for(int y=cy-16;y<=cy+16;y++)for(int x=C-78;x<C+78;x++){
  double dx=x-C,dy=(y-cy)*5,r=hypot(dx,dy),delta=(r-R)/sqrt(1+24*sq(dy/(r+.01)));
  if(abs(delta)>2.6)continue;
- double opacity=s(age/.36)*s((2.42-age)/1.92)*(.22+.78*sq(sin(3*atan2(dy,dx)+k+.4*age)));
+ double opacity=s(age/.44)*s((2.42-age)/1.92)*(.22+.78*sq(sin(3*atan2(dy,dx)+k+.4*age)));
  blend(x,y,.44*opacity*exp(-sq(delta/.79)),140,210,233);
  }}
- double strength=s((1.85-abs(t))/.96);
+ double strength=s((1.52-abs(t))/.84);
  if(!strength)continue;
  for(int xx=cx-58;xx<cx+59;xx++){
  double x=white?xx:2*cx-xx;
  double u=32-(x-cx)/.79;
  if(u<0||u>102)continue;
- double q=t*6-u*.088,tail=s((u-21)/69);
+ double q=t*5.45-u*.079+.28*sin(3*t-.035*u),tail=s((u-21)/69);
  double water=cy+1.9*tail*sin(q)+.02*(x-cx);
  double z=t-.009*(u-32);
- double center=water-6.1+23*z*z+.00195*sq(u-32)+tail*tail*4.4*sin(q);
+ double center=water-6.1+23*z*z+.00195*sq(u-32)+tail*tail*3.4*sin(q);
  for(int y=cy+37;y>=cy-27;y--){
  double deep=y-water,sub=s((deep+.9)/1.8);
  double d=(y-center+sub*(.22*deep+.68*sin(.24*u+5*t)))/.705,h=abs(d);
- double alpha=strength*(1-.64*sub)*exp(-max(0.,deep)/11);
+ double alpha=strength*(1-.73*sub)*exp(-max(0.,deep)/11);
  auto paint=[&](double opacity,double r,double g,double b){
  blend(xx,y,opacity*alpha,r*(1-.68*sub),g*(1-.44*sub)+sub*24,b*(1-.33*sub)+sub*42);
- if(deep<0)blend(xx+int(1.7*sin(deep*.93+5*t)),round(water-deep),alpha*.22*opacity*exp(deep/11),r,g,b);
+ // A broken waterline highlight, never a mirrored copy of either fish.
+ if(deep<0 && deep>-2.6)
+  blend(xx,round(water+1),.065*opacity*strength*(1+.44*cos(.4*xx+3*t)),128,190,224);
  if(abs(deep)<.65)blend(xx,y,opacity*.62*strength,160,222,247);
  };
  double width=11.8*sqrt(max(0.,1-sq((min(u,12.)-12)/12)))*(1-.83*s((u-16)/55));

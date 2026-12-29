@@ -38,7 +38,7 @@ void prepare(){
 void gull(int id,double x,double y,double size,double bank){
  double u=sec/80.,air=motion::wind(u,id+31,17);
  double phase=(110+9*id)*tau*u+1.6*air+id*1.7;
- double flap=.08+.84*motion::ease(.5+.65*motion::wind(u,18+id,28));
+ double flap=.08+.77*motion::ease(.5+.6*motion::wind(u,18+id,23));
  double coasting=motion::wind(u,3+id,11);
  Point c={x+72*sin(T*.25+id)+51*coasting,y+23*sin(.5*T+id)+18*air+size*flap*3*cos(phase)};
  double roll=bank+.27*coasting+.12*sin(T+id);
@@ -96,7 +96,7 @@ void whale(){
   double X=blow+b*(3+46*h)+32*h*h+4*sin(5*h+2*t);
   double Y=y-12-(30+29*q)*h*(2-h)+21*h*h;
   double w=.6+4*h;
-  glow(X,Y,w,w*1.66,8*(1-h)*s(h/.14),.86,.94,1);
+  glow(X,Y,w,w*1.66,8*s(1-h)*s(h/.16),.86,.94,1);
  }
  for(int j=-68;j<=68;j++){
   double v=j/68.,h=a*max(0.,1-v*v)*(13+5*bell((v+.32)*10));
@@ -160,7 +160,7 @@ void animate(){
  double r=cos(T*2),k=pow(.5+.5*r,15);
  glow(1631,130,16,11,45+138*k,1,.89,.62);glow(1631,130,62,47,44*k,1,.76,.4);
  if(night){
-  for(int i=1;i<652;i++)glow(1631-i,130+i*(.07+.15*sin(T*2)),1.1,5+i*.037,15*(1-i/652.)*(.44+.56*r),1,.9,.68);
+  for(int i=1;i<652;i++)glow(1631-i,130+i*(.07+.15*sin(T*2)),1.1,5+i*.037,15*(1-i/652.)*s(.5+.5*r),1,.9,.68);
   meteor(1162,51);
  }
  gull(0,1365,118,1,-.38);

@@ -1,4 +1,5 @@
 #include "../sanctuary/motion.h"
+#include "../sanctuary/exposure.h"
 #include <cmath>
 #include <algorithm>
 #include <cstdio>
@@ -12,14 +13,14 @@ double sq(double x){return x*x;}
 double s(double x){x=clamp(x,0.,1.);return x*x*(3-2*x);}
 double oval(double x,double y,double a,double b,double w,double h){return sqrt(sq((x-a)/w)+sq((y-b)/h));}
 void blend(int x,int y,double a,double r,double g,double b){
- double rgb[]={r,g,b};for(int c=0;c<3;c++)out[y][x][c]=round(out[y][x][c]*(1-a)+rgb[c]*a);
+ double rgb[]={r,g,b};for(int c=0;c<3;c++)out[y][x][c]=exposure::channel(out[y][x][c]*(1-a)+rgb[c]*a);
 }
 void glow(double X,double Y,double w,double h,double a,double r=0.76,double g=.89,double b=1){
 double col[]={r,g,b};
 for(int y=max(0,int(Y-3*h));y<min(H,int(Y+3*h+1));y++)
 for(int x=max(0,int(X-3*w));x<min(W,int(X+3*w+1));x++){
 double k=a*exp(-sq((x-X)/w)-sq((y-Y)/h));
-for(int c=0;c<3;c++)out[y][x][c]=min(255.,out[y][x][c]+k*col[c]+.5);}}
+for(int c=0;c<3;c++)out[y][x][c]=exposure::channel(out[y][x][c]+k*col[c]);}}
 constexpr double tau=2*M_PI;
 double T,sec; int scene;
 mt19937 gen;
@@ -37,7 +38,7 @@ void resampleAt(int x,int y,double u,double v,double mix=1){
  out[y][x][c]=round(src[y][x][c]+mix*(p-src[y][x][c]));
  }}
 void lamp(double x,double y,double rad,double amt,double phase){
- double a=amt*(.43+.17*motion::wind(sec/60.,int(phase*41),59)+.28*sin(23*T+phase+.7*sin(41*T))+.16*cos(58*T+phase)+.1*sin(79*T+.8*phase)+.24*sin(5*T+phase));
+ double a=amt*exposure::flame(sec,phase);
  glow(x,y,rad,rad*1.12,a,1,.54,.18);
  glow(x,y,rad*.41,rad*.55,a*1.3,1,.8,.42);
 }
@@ -48,8 +49,7 @@ void vapor(int x0,int y0,int length,double w,double scale){
  double xx=x0+scale*(sin(9*p-4*T)*(.16+.84*p)*13-15*p)-shift*.6;
  glow(xx,y0-i,3+6*p,1.18,10*s(p/.1)*s((1-p)/.84)*(.7+.3*sin(5*T-10*p)),1,.9,.8);
  }}
-void breathe(int x0,int y0,int w,int h,double phase){
-}
+
 void blink(int cx,int cy,double w,double h,double tilt){
  double times[]={3.8,11.4,17.4};
  double b=0;
@@ -90,7 +90,7 @@ void north(){
  }
  for(int i=0;i<36;i++){double a=fract(i/36.-T/tau* -5),x=467+32*a*motion::wind(sec/60.-.045*a,14,13)+66*s(a/.66)+12*sin(a*7-4*T)-16*a;
  glow(x,108-122*a,8+14*a,5+9*a,3.8*(1-a)*s(a/.14),.9,.9,1);}
- breathe(463,473,158,132,.3);blink(445,349,18,16,-2);blink(507,326,7,6,2);
+ blink(445,349,18,16,-2);blink(507,326,7,6,2);
  lamp(190,617,94,15,0);lamp(241,417,52,22,1.3);lamp(296,330,170,6,.5);
  for(int i=0;i<62;i++){
  double x=rnd()*(W+150)-75,y=rnd(),b=rnd()*tau;int speed=1+int(4*rnd());
@@ -162,11 +162,12 @@ void events(){
 int main(int argc,char** argv){
  scene=2;FILE* file=fopen(argv[1],"rb");if(!file||fread(src,1,sizeof src,file)!=sizeof src)return 1;
  int n=argc>2?atoi(argv[2]):1;
- for(int f=0;f<1440;f+=n){
- sec=f/24.;T=tau*(f%480)/480;memcpy(out,src,sizeof src);gen.seed(1923);
+ for(int index=0;index<1440;index+=n){
+ exposure::frame(out,index,[&](double f){
+ sec=f/24.;T=tau*fmod(f,480.)/480;memcpy(out,src,sizeof src);gen.seed(1923);
  if(scene==2)north();
 
 
  gen.seed(4365);events();
- fwrite(out,1,sizeof out,stdout);
+ });
  }}

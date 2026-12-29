@@ -63,7 +63,7 @@ public final class Wallpaper {
     public func update(_ state: ClipState, mix: Float, fillScreen: Bool = false) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        day.update(state, needed: mix < 1)
+        day.update(state, needed: mix < 1, blending: mix > 0 && mix < 1)
         night.update(state, needed: mix > 0)
         for window in windows {
             window.day.show(day, opacity: 1, hidden: mix == 1, fillScreen: fillScreen)

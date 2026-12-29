@@ -128,6 +128,27 @@ enum SelfTest {
         wallpaper.update(.playing(.full), mix: 0.5)
         wait(3) { time(day) > 0.2 && time(night) > 0.2 }
         try expect(time(day) > 0.2 && time(night) > 0.2, "\(name) : fondu")
+        if scene.id == "river" {
+            for quality in [Quality.full, .eco] {
+                wallpaper.update(.playing(quality), mix: 0)
+                wait(3) { time(day) > 0.1 }
+                day.player?.seek(to: CMTime(seconds: 26, preferredTimescale: 600),
+                                 toleranceBefore: .zero, toleranceAfter: .zero)
+                wait(2) { time(day) >= 25.9 }
+                try expect(time(day) >= 25.9, "Carpe accessible le jour")
+                wallpaper.update(.playing(quality), mix: 0.01)
+                wait(3) { time(day) > 5.9 && time(night) > 0.1 }
+                try expect((5.9..<9).contains(time(day)), "Reprise du fondu sans carpe à 6 s (\(time(day)) s)")
+                let player = day.player, item = player?.currentItem
+                wallpaper.update(.playing(quality), mix: 0.8)
+                try expect(day.player === player, "Lecteur stable pendant le fondu")
+                player?.seek(to: CMTime(seconds: 19.7, preferredTimescale: 600),
+                             toleranceBefore: .zero, toleranceAfter: .zero)
+                wait(3) { player?.currentItem !== item && time(day) < 2 }
+                try expect(player?.currentItem !== item && time(day) < 2 && time(night) > 0,
+                           "Boucle de 20 s sans carpe pendant le fondu en \(quality)")
+            }
+        }
         wallpaper.select(scene)
         try expect(day.player == nil && night.player == nil && day.still == nil, "\(name) : libération")
     }

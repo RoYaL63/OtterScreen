@@ -14,6 +14,10 @@ public final class Clip {
     private let store: SceneStore
     private var looper: AVPlayerLooper?
     private var quality: Quality?
+    // Art/river/day.inc réserve la première boucle de 20 s au fondu sans carpe.
+    private static let riverPeriod = 20.0
+    private var riverBlend = false
+    private var resumeObserver: NSKeyValueObservation?
     fileprivate var backdrop: CGImage?
 
     // Couleurs diffuses pour les marges. Calcul unique, partagé entre les écrans.
@@ -44,7 +48,7 @@ public final class Clip {
     }
 
     /// `needed` vaut faux quand le mélange jour/nuit rend l'ambiance invisible : tout est alors libéré.
-    public func update(_ target: ClipState, needed: Bool) {
+    public func update(_ target: ClipState, needed: Bool, blending: Bool = false) {
         if needed {
             if still == nil, let image = loadStill() {
                 still = image
@@ -54,7 +58,29 @@ public final class Clip {
             still = nil
             backdrop = nil
         }
+        let cleanLoop = needed && blending && phase == .day && scene.id == "river"
+        var resume: CMTime?
+        if cleanLoop != riverBlend {
+            riverBlend = cleanLoop
+            // Conserver la phase de l'écume et du ciel aux deux limites du fondu.
+            if let t = player?.currentTime().seconds, t.isFinite {
+                resume = CMTime(seconds: t.truncatingRemainder(dividingBy: Self.riverPeriod),
+                                preferredTimescale: 600)
+            }
+            apply(.released)
+        }
         apply(needed ? target : .released)
+        if let resume, let player {
+            // Le looper insère son premier élément de manière asynchrone.
+            resumeObserver = player.observe(\.status, options: [.initial, .new]) { [weak self] queue, _ in
+                guard queue.status == .readyToPlay else { return }
+                DispatchQueue.main.async {
+                    guard let self, self.player === queue, self.resumeObserver != nil else { return }
+                    self.resumeObserver = nil
+                    queue.seek(to: resume, toleranceBefore: .zero, toleranceAfter: .zero)
+                }
+            }
+        }
     }
 
     private func apply(_ target: ClipState) {
@@ -77,12 +103,20 @@ public final class Clip {
         let player = AVQueuePlayer()
         player.isMuted = true
         player.preventsDisplaySleepDuringVideoPlayback = false
-        looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
+        let item = AVPlayerItem(url: url)
+        if riverBlend {
+            let end = CMTime(seconds: Self.riverPeriod, preferredTimescale: 600)
+            looper = AVPlayerLooper(player: player, templateItem: item,
+                                    timeRange: CMTimeRange(start: .zero, duration: end))
+        } else {
+            looper = AVPlayerLooper(player: player, templateItem: item)
+        }
         self.player = player
         quality = wanted
     }
 
     private func unload() {
+        resumeObserver = nil
         player?.pause()
         looper?.disableLooping()
         looper = nil

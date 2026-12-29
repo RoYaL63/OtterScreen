@@ -1,5 +1,5 @@
 void blend(int x,int y,double a,double r,double g,double b){
- double rgb[]={r,g,b};for(int c=0;c<3;c++)out[y][x][c]=round(out[y][x][c]*(1-a)+rgb[c]*a);
+ double rgb[]={r,g,b};for(int c=0;c<3;c++)out[y][x][c]=exposure::channel(out[y][x][c]*(1-a)+rgb[c]*a);
 }
 void sky(double t){
  for(int j=0;j<10;j++){
