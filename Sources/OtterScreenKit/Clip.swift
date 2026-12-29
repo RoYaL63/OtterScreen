@@ -118,6 +118,8 @@ public final class ClipLayer {
     public let container = CALayer()
     public let video = AVPlayerLayer()
     public let picture = CALayer()
+    private let topJoin = CALayer()
+    private let bottomJoin = CALayer()
     private var lastImage: CGImage?
     private var lastBounds: CGRect = .null
     private var lastFill = false
@@ -135,6 +137,8 @@ public final class ClipLayer {
         video.frame = container.bounds
         video.videoGravity = .resizeAspect
         container.addSublayer(video)
+        container.addSublayer(topJoin)
+        container.addSublayer(bottomJoin)
         root.addSublayer(container)
     }
 
@@ -148,10 +152,23 @@ public final class ClipLayer {
             lastBounds = bounds
             lastFill = fillScreen
             var frame = bounds
+            topJoin.contents = nil
+            bottomJoin.contents = nil
             if !fillScreen, let image = clip.still {
                 let panorama = Panorama(image: image, bounds: bounds)
                 frame = panorama.frame
-                container.contents = panorama.background(image)
+                container.contents = panorama.background(image, scene: clip.scene.id, phase: clip.phase.rawValue)
+                // L'aurore et les éclairs peuvent changer de couleur au bord du film.
+                // Deux raccords fixes évitent de filtrer la vidéo à chaque image.
+                if bounds.height - frame.height > frame.height * 0.02 {
+                    for (layer, top) in [(topJoin, true), (bottomJoin, false)] {
+                        guard let strip = Panorama.join(image, top: top) else { continue }
+                        let h = frame.height * CGFloat(strip.height) / CGFloat(image.height)
+                        layer.frame = CGRect(x: frame.minX, y: top ? frame.maxY - h : frame.minY,
+                                             width: frame.width, height: h)
+                        layer.contents = strip
+                    }
+                }
             } else {
                 container.contents = nil
             }
