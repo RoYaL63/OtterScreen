@@ -61,10 +61,14 @@
   "coast": {
     "loop": 80,
     "cues": [
+      {"when": "both", "text": "gull_family", "from": 5, "to": 11.5, "at": [63, 63], "zoom": 3},
       {"when": "night", "text": "shooting", "from": 11, "to": 12.8, "at": [51, 14], "zoom": 1.8},
+      {"when": "day", "text": "sunbreak", "from": 6, "to": 22, "at": [37, 42], "zoom": 1.7},
       {"when": "both", "text": "seabirds", "from": 23, "to": 36.2, "at": [55, 23], "zoom": 1.8},
       {"when": "both", "text": "beacon", "from": 36, "to": 52, "at": [79, 17], "zoom": 1.65},
-      {"when": "both", "text": "whale", "from": 52, "to": 68, "at": [48, 57], "zoom": 2.5}
+      {"when": "day", "text": "lizard", "from": 32, "to": 51.8, "at": [87, 90], "zoom": 2.8},
+      {"when": "both", "text": "whale", "from": 56, "to": 68.5, "at": [49, 58], "zoom": 2.5},
+      {"when": "both", "text": "sailboat", "from": 65, "to": 77.5, "at": [60, 53], "zoom": 2.8}
     ]
   },
   "desert": {
