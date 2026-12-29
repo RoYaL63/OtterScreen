@@ -71,6 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.menu = statusMenu.menu
         statusMenu.markLogin(LoginItem().isEnabled)
 
+        statusMenu.onFraming = { [weak self] in self?.engine.setFillScreen($0) }
         statusMenu.onScene = { [weak self] in self?.engine.select($0) }
         statusMenu.onMode = { [weak self] in self?.engine.select($0) }
         statusMenu.onSchedule = { [weak self] schedule, hour in self?.engine.setHour(hour, for: schedule) }
@@ -85,6 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Recopie l'état du moteur dans le menu.
     private func reflect() {
         let status = engine.status
+        statusMenu.markFraming(fill: engine.fillsScreen)
         statusMenu.mark(scene: engine.scene, mode: engine.mode)
         for schedule in Schedule.allCases { statusMenu.markSchedule(schedule, hour: engine.hour(for: schedule)) }
         statusMenu.markSun(enabled: status.followsSun, detail: status.sunDetail, hasPosition: status.hasPosition)

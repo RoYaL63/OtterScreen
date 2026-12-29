@@ -41,6 +41,10 @@ enum SelfTest {
             try expect(item.image != nil, "miniature absente : \(item.title)")
             if #available(macOS 27.0, *) { try expect(item.preferredImageVisibility == .visible, "miniature masquée : \(item.title)") }
         }
+        for fill in [false, true] {
+            menu.markFraming(fill: fill)
+            try expect(menu.framingItems.filter { $0.state == .on }.map(\.tag) == [fill ? 1 : 0], "cadrage")
+        }
         for mode in DisplayMode.allCases {
             menu.mark(scene: scenes[0], mode: mode)
             try expect(menu.modeItems.filter { $0.state == .on }.map(\.tag) == [mode.rawValue], "coche du mode \(mode)")
@@ -66,7 +70,8 @@ enum SelfTest {
         let name = scene.title
         let wallpaper = Wallpaper(scene, store: SceneFiles.store)
         // Deux fenêtres, même avec un seul écran, pour tester le lecteur partagé.
-        wallpaper.rebuildWindows(for: [NSScreen.screens[0], NSScreen.screens[0]], onScreen: false)
+        let screens = NSScreen.screens
+        wallpaper.rebuildWindows(for: screens.count == 1 ? screens + screens : screens, onScreen: false)
         let day = wallpaper.day, night = wallpaper.night
 
         for (mix, shown, other) in [(Float(0), day, night), (1, night, day)] {
@@ -81,7 +86,29 @@ enum SelfTest {
                 try expect(other.player == nil, "\(name) : \(other.name) décodé pour rien")
             }
 
+            for window in wallpaper.windows {
+                let layer = mix == 0 ? window.day! : window.night!
+                let bounds = layer.container.bounds
+                wait(2) { !layer.video.videoRect.isEmpty }
+                let rect = layer.video.videoRect
+                try expect(!rect.isEmpty && bounds.insetBy(dx: -1, dy: -1).contains(rect), "panorama entier")
+                if let still = shown.still {
+                    let ratio = CGFloat(still.width) / CGFloat(still.height)
+                    try expect(abs(rect.width / rect.height - ratio) < 0.01, "proportions du panorama")
+                }
+                if scene.id == "sanctuary" { print("Panorama", bounds.size, rect) }
+            }
             let player = shown.player
+            for fill in [false, true, false] {
+                wallpaper.update(.playing(.full), mix: mix, fillScreen: fill)
+                for window in wallpaper.windows {
+                    let layer = mix == 0 ? window.day! : window.night!
+                    try expect(layer.picture.contentsGravity == (fill ? .resizeAspectFill : .resizeAspect), "cadrage fixe")
+                    try expect(layer.video.videoGravity == (fill ? .resizeAspectFill : .resizeAspect), "cadrage animé")
+                    try expect((layer.container.contents == nil) == fill, "marges du panorama")
+                    try expect(layer.video.player === player, "changement de cadrage sans redémarrage")
+                }
+            }
             wallpaper.update(.paused, mix: mix)
             wait(0.2)
             let paused = time(shown)
