@@ -27,7 +27,7 @@
       {"when": "both", "text": "butterfly_shelf", "from": 7.15, "to": 24.65, "at": [39, 19], "zoom": 2.8},
       {"when": "both", "text": "butterfly_book", "from": 24.65, "to": 28.35, "at": [38, 33], "zoom": 2},
       {"when": "both", "text": "dust", "from": 28, "to": 31, "at": [36, 43], "zoom": 2.8},
-      {"when": "both", "text": "squirrel", "from": 31.6, "to": 45.5, "at": [88, 38], "zoom": 2.8},
+      {"when": "both", "text": "squirrel", "from": 31.5, "to": 50.8, "at": [88, 41], "zoom": 2.8},
       {"when": "both", "text": "butterfly_out", "from": 45.5, "to": 52.5, "at": [68, 28], "zoom": 1.4}
     ]
   },
@@ -62,7 +62,8 @@
     "loop": 80,
     "cues": [
       {"when": "night", "text": "shooting", "from": 11, "to": 12.8, "at": [51, 14], "zoom": 1.8},
-      {"when": "both", "text": "seabirds", "from": 23, "to": 36, "at": [55, 23], "zoom": 1.8},
+      {"when": "both", "text": "seabirds", "from": 23, "to": 36.2, "at": [55, 23], "zoom": 1.8},
+      {"when": "both", "text": "beacon", "from": 36, "to": 52, "at": [79, 17], "zoom": 1.65},
       {"when": "both", "text": "whale", "from": 52, "to": 68, "at": [48, 57], "zoom": 2.5}
     ]
   },
