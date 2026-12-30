@@ -91,6 +91,13 @@ enum SelfTest {
                        "Déformation ou réduction excessive")
             let backdrop = layer.container.contents as AnyObject?
             try expect((backdrop != nil) == (bounds != frame), "Remplissage des marges")
+            // À cette taille le dessin occupe les 1470 points. Le fond de secours
+            // est limité à 1152 et ne doit pas masquer un oubli à l'assemblage.
+            if w == 1470 && h == 956 {
+                guard let backdrop else { throw Failure(message: clip.name + " : fond manquant") }
+                try expect(CFGetTypeID(backdrop) == CGImage.typeID && (backdrop as! CGImage).width == w,
+                           clip.name + " : prolongement illustré absent du bundle")
+            }
             layer.show(clip, opacity: 0.6, hidden: false)
             try expect(layer.container.contents as AnyObject? === backdrop && layer.video.player === player,
                        "Le fondu a recréé les marges ou le lecteur")
@@ -132,7 +139,8 @@ enum SelfTest {
                 if scene.id == "sanctuary" { print("Panorama", bounds.size, rect) }
             }
             let player = shown.player
-            if scene.id == "library", let window = wallpaper.windows.first {
+            let illustrated = ["coast", "desert", "library", "refuge", "river", "rooftop", "sanctuary", "space"]
+            if illustrated.contains(scene.id), let window = wallpaper.windows.first {
                 let layer = mix == 0 ? window.day! : window.night!
                 try checkFraming(layer, shown)
             }

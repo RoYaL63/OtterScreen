@@ -15,7 +15,7 @@ OUT = ROOT / "build" / "site"
 BASE = "https://royal63.github.io/OtterScreen/"
 REPO = "https://github.com/RoYaL63/OtterScreen"
 ISLAND = "https://github.com/RoYaL63/OtterIsland/releases/latest/download/OtterIsland.dmg"
-DOWNLOAD_MB = 243  # taille du .dmg, à mettre à jour avec scripts/dmg.sh
+DOWNLOAD_MB = 225  # taille du .dmg, à mettre à jour avec scripts/dmg.sh
 
 # Code du dossier -> balise de langue. L'anglais est à la racine.
 LANGS = {"en": "en", "fr": "fr", "es": "es", "pt": "pt-BR", "de": "de", "it": "it",
