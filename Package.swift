@@ -12,7 +12,8 @@ let package = Package(
         // Logique pure, sans interface : c'est ce que couvrent les tests.
         .target(name: "OtterScreenCore"),
         // Le moteur : lecture, fenêtres, soleil, décors téléchargés. Aucun menu.
-        .target(name: "OtterScreenKit", dependencies: ["OtterScreenCore"]),
+        .target(name: "OtterScreenKit", dependencies: ["OtterScreenCore"],
+                resources: [.copy("Panoramas")]),
         // L'app autonome : une icône de barre des menus posée sur le moteur.
         .executableTarget(name: "OtterScreen", dependencies: ["OtterScreenKit"]),
         .testTarget(name: "OtterScreenCoreTests", dependencies: ["OtterScreenCore"]),

@@ -6,11 +6,14 @@ app=build/OtterScreen.app
 
 python3 scripts/scene.py check
 swift build -c release --product OtterScreen
+bin=$(swift build -c release --show-bin-path)
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/Scenes"
 cp Support/Info.plist "$app/Contents/Info.plist"
-cp "$(swift build -c release --show-bin-path)/OtterScreen" "$app/Contents/MacOS/"
+cp "$bin/OtterScreen" "$app/Contents/MacOS/"
+# Comme dans OtterIsland, garder les illustrations jour et nuit avec le moteur.
+cp -R "$bin/OtterScreen_OtterScreenKit.bundle" "$app/Contents/Resources/"
 cp scenes.json "$app/Contents/Resources/"
 for scene in Media/*/; do cp -Rc "${scene%/}" "$app/Contents/Resources/Scenes/"; done
 codesign --force --sign "${SIGN_IDENTITY:--}" "$app"

@@ -1,6 +1,8 @@
 # OtterScreen
 
-Fond d'écran animé pour macOS, avec quatre décors qui suivent le jour et la nuit. L'app vit dans la barre des menus.
+Fond d'écran animé pour macOS, avec huit décors qui suivent le jour et la nuit. L'app vit dans la barre des menus.
+
+**Panorama entier** conserve toute la largeur du décor. Sur un portable, des illustrations prolongent la scène au-dessus et au-dessous de la vidéo. Sur un écran ultra-large, le moteur ajuste la part visible de ces illustrations. **Remplir l’écran** agrandit la vidéo et peut rogner les côtés.
 
 Présentation et téléchargement : https://royal63.github.io/OtterScreen/
 
