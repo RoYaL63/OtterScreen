@@ -1,6 +1,12 @@
 # OtterScreen
 
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
 Fond d'écran animé pour macOS, avec huit décors qui suivent le jour et la nuit. L'app vit dans la barre des menus.
+
+OtterScreen est gratuit et open source. Le code de l'app et les scripts de rendu des [huit décors](Art/) sont disponibles sous [licence MIT](LICENSE). Pour créer un décor et le proposer au catalogue, consulte le [guide de création](docs/creer-un-decor.md).
+
+La version à télécharger fonctionne sur les Mac avec puce Apple (M1 ou plus récente) sous macOS 14 ou plus récent.
 
 **Panorama entier** conserve toute la largeur du décor. Sur un portable, des illustrations prolongent la scène au-dessus et au-dessous de la vidéo. Sur un écran ultra-large, le moteur ajuste la part visible de ces illustrations. **Remplir l’écran** agrandit la vidéo et peut rogner les côtés.
 
